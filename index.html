@@ -27,7 +27,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: #8ed6f0;
+    overflow: hidden; background: #8fd17d;
     font-family: "Noto Sans Telugu", "Segoe UI", system-ui, -apple-system, sans-serif;
     color: var(--ink);
     touch-action: manipulation;
@@ -38,7 +38,7 @@
   /* ===== FULLSCREEN CANVAS ===== */
   #gameCanvas {
     position: fixed; inset: 0; width: 100%; height: 100%;
-    display: block; touch-action: none; background: #9bdcf2;
+    display: block; touch-action: none; background: #8fd17d;
   }
 
   /* ===== STEP-BY-STEP LOGIN & AVATAR WIZARD ===== */
@@ -224,10 +224,10 @@
   }
   .hud-group::-webkit-scrollbar { display: none; }
   .hud-pill {
-    background: rgba(255, 252, 244, 0.9); backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(255,255,255,0.9);
-    border-radius: 999px; padding: 5px 10px;
-    font-size: 0.74rem; font-weight: 800; color: #2c2420;
+    background: rgba(255, 252, 244, 0.93); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.95);
+    border-radius: 999px; padding: 6px 11px;
+    font-size: 0.78rem; font-weight: 800; color: #2c2420;
     box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     pointer-events: auto; cursor: pointer;
@@ -273,8 +273,8 @@
   }
   .warp-strip::-webkit-scrollbar { display: none; }
   .warp-chip {
-    background: rgba(255,252,244,0.92); border: 1.5px solid rgba(255,255,255,0.95);
-    border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800;
+    background: rgba(255,252,244,0.94); border: 1.5px solid rgba(255,255,255,0.95);
+    border-radius: 999px; padding: 7px 12px; font-size: 0.78rem; font-weight: 800;
     color: #2f231b; white-space: nowrap; cursor: pointer;
     box-shadow: 0 3px 8px rgba(0,0,0,0.12);
   }
@@ -539,13 +539,12 @@
 'use strict';
 
 // =========================================================================
-// 1. ASSET CONFIGURATION (17 EXACT PNG FILENAMES IN SAME FOLDER AS index.html)
+// 1. ASSET CONFIGURATION (15 EXACT PNG FILENAMES IN SAME FOLDER AS index.html)
 // =========================================================================
 const ASSET_FILES = [
   { key: 'house1',       file: 'house1.png',       label: 'హౌస్ 1 (కాటేజ్ విల్లా)', type: 'single' },
   { key: 'house2',       file: 'house2.png',       label: 'హౌస్ 2 (మోడర్న్ రూఫ్‌టాప్)', type: 'single' },
   { key: 'house3',       file: 'house3.png',       label: 'హౌస్ 3 (ఇండియన్ డ్యూప్లెక్స్)', type: 'single' },
-  { key: 'house4',       file: 'house4.png',       label: 'హౌస్ 4 (లేక్‌సైడ్ బంగ్లా)', type: 'single' },
   { key: 'theater',      file: 'theater.png',      label: 'వారణాసి థియేటర్', type: 'single' },
   { key: 'wheel',        file: 'wheel.png',        label: 'జెయింట్ వీల్', type: 'single' },
   { key: 'zoo',          file: 'zoo.png',          label: 'జూ పార్క్', type: 'single' },
@@ -554,7 +553,6 @@ const ASSET_FILES = [
   { key: 'car3',         file: 'car3.png',         label: 'నలుపు ఆఫ్-రోడ్ SUV', type: 'single', vehicle: true },
   { key: 'bikes',        file: 'bikes.png',        label: '2 బైక్‌లు', type: 'sheet', cols: 2, rows: 1, vehicle: true },
   { key: 'trees_indian', file: 'trees_indian.png', label: '6 ఇండియన్ చెట్లు', type: 'sheet', cols: 3, rows: 2 },
-  { key: 'trees_japan',  file: 'trees_japan.png',  label: '4 జపాన్ చెట్లు', type: 'sheet', cols: 2, rows: 2 },
   { key: 'pets',         file: 'pets.png',         label: '6 క్యూట్ పెట్స్', type: 'sheet', cols: 6, rows: 1 },
   { key: 'avatars1',     file: 'avatars1.png',     label: '6 క్యూట్ అవతార్లు', type: 'sheet', cols: 6, rows: 1 },
   { key: 'avatars2',     file: 'avatars2.png',     label: '6 దేశీ అవతార్లు', type: 'sheet', cols: 6, rows: 1 },
@@ -564,14 +562,13 @@ const ASSET_FILES = [
 // Raw & processed sprites
 const assetStatus = {};   // key -> 'loading' | 'ok' | 'miss'
 const sprites = {
-  houses: {},             // house1..house4 -> canvas/img
+  houses: {},             // house1..house3 -> canvas/img
   theater: null,
   wheel: null,
   zoo: null,
   cars: {},               // car1..car3 -> canvas/img
   bikes: [],              // [cruiser, superbike]
   treesIndian: [],        // [banyan, pine, coconut, pink, gulmohar, mango]
-  treesJapan: [],         // [sakura, maple, bamboo, bonsai]
   pets: [],               // [golden, husky, cat, bunny, parrot, panda]
   avatars: [],            // 18 items: 0..5 (avatars1), 6..11 (avatars2), 12..17 (avatars3)
 };
@@ -581,7 +578,6 @@ const HOUSE_LIST = [
   { id: 'house1', name: 'కాటేజ్ ఆర్చ్ విల్లా', desc: 'రాతి గేటు & పూల తోట' },
   { id: 'house2', name: 'మోడర్న్ రూఫ్‌టాప్ విల్లా', desc: 'వుడ్-గ్లాస్ & లైట్స్' },
   { id: 'house3', name: 'ఇండియన్ డ్యూప్లెక్స్', desc: 'ఊయల & మామిడి చెట్టు' },
-  { id: 'house4', name: 'లేక్‌సైడ్ బంగ్లా', desc: 'పడవ & వెనుక నీళ్లు' },
 ];
 const VEHICLE_LIST = [
   { id: 'car1',  name: 'తెలుపు SUV', seats: 4, kind: 'car', speed: 290 },
@@ -840,7 +836,6 @@ function registerLoadedAsset(def, img) {
     const pieces = sliceSheet(clean, def.cols, def.rows);
     if (def.key === 'bikes') sprites.bikes = pieces;
     else if (def.key === 'trees_indian') sprites.treesIndian = pieces;
-    else if (def.key === 'trees_japan') sprites.treesJapan = pieces;
     else if (def.key === 'pets') sprites.pets = pieces;
     else if (def.key === 'avatars1') { for (let i = 0; i < 6; i++) sprites.avatars[i] = pieces[i]; }
     else if (def.key === 'avatars2') { for (let i = 0; i < 6; i++) sprites.avatars[6 + i] = pieces[i]; }
@@ -864,7 +859,7 @@ function loadAllAssets(onUpdate) {
       done++;
       if (onUpdate) onUpdate(done, ASSET_FILES.length);
     };
-    img.src = './' + def.file + '?v=1';
+    img.src = './' + def.file + '?v=2';
   });
 }
 
@@ -1075,10 +1070,9 @@ function loadState() {
     if (!raw) return DEFAULT_STATE();
     const parsed = JSON.parse(raw);
     const def = DEFAULT_STATE();
-    return {
-      ...def, ...parsed,
-      player: { ...def.player, ...(parsed.player || {}) },
-    };
+    const pl = { ...def.player, ...(parsed.player || {}) };
+    if (!HOUSE_LIST.some(h => h.id === pl.houseStyle)) pl.houseStyle = 'house1';
+    return { ...def, ...parsed, player: pl };
   } catch (e) { return DEFAULT_STATE(); }
 }
 function saveState() {
@@ -1185,23 +1179,23 @@ const COMPANIONS = [
 // Zoned Tree Placement (Japanese Garden, Mango Orchard, Coconut Beach, Mixed Forest!)
 const WORLD_TREES = (() => {
   const list = [];
-  // Japanese Style Trees around Left Welcome Lobby (trees_japan: 0 sakura, 1 maple, 2 bamboo, 3 bonsai)
-  [[105,595,0],[150,555,1],[345,565,0],[380,625,2],[115,755,2],[150,825,3],[345,785,1],[95,665,3],[255,540,0],[410,725,0]]
-    .forEach(([x,y,i]) => list.push({ set: 'japan', i, x, y, sc: 0.85 + Math.random()*0.2 }));
+  // Blossom Garden Trees around Left Welcome Lobby (trees_indian: 3 pink blossom, 4 gulmohar, 1 pine, 0 banyan)
+  [[105,595,3],[150,555,4],[345,565,3],[380,625,1],[115,755,3],[150,825,0],[345,785,4],[95,665,1],[255,540,3],[410,725,3]]
+    .forEach(([x,y,i]) => list.push({ set: 'indian', i, x, y, sc: 0.88 + Math.random()*0.18 }));
   // Mango Orchard beside residential & farms (trees_indian[5])
   [[440,1040],[490,1150],[820,1080],[915,1120],[965,1225],[1045,1265],[1180,1260],[1260,1215],[435,1230]]
-    .forEach(([x,y]) => list.push({ set: 'indian', i: 5, x, y, sc: 0.9 + Math.random()*0.18 }));
+    .forEach(([x,y]) => list.push({ set: 'indian', i: 5, x, y, sc: 0.92 + Math.random()*0.18 }));
   // Coconut / టెంకాయ చెట్లు along Coastal Road & Distant Beach (trees_indian[2])
   [[1780,1240],[1860,1290],[1940,1210],[2010,1255],[2120,1180],[2210,1215],[2280,1290],[1910,1380],[1995,1425],[2150,1455],[1845,1465]]
-    .forEach(([x,y]) => list.push({ set: 'indian', i: 2, x, y, sc: 0.95 + Math.random()*0.22 }));
-  // Mixed Wildlife Forest — ALL tree types together!
+    .forEach(([x,y]) => list.push({ set: 'indian', i: 2, x, y, sc: 0.96 + Math.random()*0.22 }));
+  // Mixed Wildlife Forest — ALL 6 tree varieties together!
   const mix = [
-    ['indian',0,1520,970], ['indian',1,1610,945], ['indian',4,1725,955], ['japan',0,1815,990],
-    ['indian',5,1510,1075],['japan',1,1585,1135], ['indian',0,1695,1095],['japan',2,1795,1085],
-    ['indian',3,1485,1190],['indian',1,1610,1225], ['indian',2,1730,1210],['japan',3,1825,1175],
-    ['indian',4,1555,1295],['indian',0,1665,1295], ['japan',0,1755,1285],
+    ['indian',0,1520,970], ['indian',1,1610,945], ['indian',4,1725,955], ['indian',3,1815,990],
+    ['indian',5,1510,1075],['indian',4,1585,1135], ['indian',0,1695,1095],['indian',2,1795,1085],
+    ['indian',3,1485,1190],['indian',1,1610,1225], ['indian',2,1730,1210],['indian',5,1825,1175],
+    ['indian',4,1555,1295],['indian',0,1665,1295], ['indian',3,1755,1285],
   ];
-  mix.forEach(([set,i,x,y]) => list.push({ set, i, x, y, sc: 0.85 + Math.random()*0.25 }));
+  mix.forEach(([set,i,x,y]) => list.push({ set, i, x, y, sc: 0.88 + Math.random()*0.24 }));
   return list;
 })();
 
@@ -1414,7 +1408,7 @@ function renderWizardStep() {
         <label>ఇంటి నేమ్ బోర్డ్ పేరు</label>
         <input id="wHouseName" maxlength="20" value="${escapeHtml(wizDraft.houseName || (wizDraft.name + ' విల్లా'))}" />
       </div>
-      <div class="field"><label>ఇంటి డిజైన్ (మీరు ఎంచుకున్న 4 విల్లాలు)</label>
+      <div class="field"><label>ఇంటి డిజైన్ (మీరు ఎంచుకున్న 3 విల్లాలు)</label>
         <div class="pick-grid cols-2">
           ${HOUSE_LIST.map(h => `
             <div class="pick-card tall ${wizDraft.houseStyle === h.id ? 'selected' : ''}" data-hs="${h.id}">
@@ -1483,7 +1477,7 @@ function renderWizardStep() {
         🖼️ లోడ్ అయిన PNG చిత్రాలు: <b>${loadedCount} / ${ASSET_FILES.length}</b><br>
         ${loadedCount < ASSET_FILES.length
           ? 'కొన్ని PNG ఫైల్స్ ఇంకా దొరకలేదు. లోపల <b>👑 అడ్మిన్ → ఫైల్ స్టేటస్</b> లో చూసి ఏ పేరు మార్చాలో చెక్ చేయొచ్చు లేదా అక్కడే నేరుగా అప్‌లోడ్ చేయొచ్చు!'
-          : 'అద్భుతం! మీ మొత్తం 17 PNG చిత్రాలు విజయవంతంగా లోడ్ అయ్యాయి!'}
+          : 'అద్భుతం! మీ మొత్తం 15 PNG చిత్రాలు విజయవంతంగా లోడ్ అయ్యాయి!'}
       </div>
     `;
     drawMiniAvatarCanvas(document.getElementById('sAv'), wizDraft.avatarIdx, wizDraft.accessory, false);
@@ -1579,6 +1573,7 @@ function resizeCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(() => { resizeCanvas(); centerCameraOn(S.player.x, S.player.y, isPortrait() ? 0.9 : 1.0); }, 180));
 resizeCanvas();
 
 function centerCameraOn(wx, wy, z) {
@@ -1586,8 +1581,12 @@ function centerCameraOn(wx, wy, z) {
   if (z !== undefined) cam.tzoom = Math.max(0.55, Math.min(1.85, z));
 }
 
+function getSkyH() {
+  return isPortrait() ? Math.max(105, Math.min(viewH * 0.15, 160)) : Math.max(85, Math.min(viewH * 0.21, 155));
+}
+
 function screenToWorld(sx, sy) {
-  const skyH = viewH * 0.21;
+  const skyH = getSkyH();
   return {
     x: (sx - viewW / 2) / cam.zoom + cam.x,
     y: (sy - (skyH + (viewH - skyH) / 2)) / cam.zoom + cam.y,
@@ -1673,19 +1672,20 @@ function drawSkyBand(skyH, t) {
     }
   }
 
-  // Snowy Mountains Silhouette (NO Temple!)
-  const baseY = skyH + 10;
-  const mOff = -(cam.x * 0.08) % 300;
+  // Snowy Mountains Silhouette (NO Temple! Smooth natural peaks on portrait & landscape)
+  const baseY = skyH + 12;
+  const mScale = Math.max(1, viewW / 920);
+  const wrapW = Math.max(viewW + 460, 1520);
+  const mOff = -(cam.x * 0.08) % wrapW;
   const mtns = [
-    { x: -120, w: 320, h: skyH * 0.64 },
-    { x: 140,  w: 360, h: skyH * 0.80 },
-    { x: 430,  w: 310, h: skyH * 0.68 },
-    { x: 690,  w: 380, h: skyH * 0.78 },
-    { x: 990,  w: 320, h: skyH * 0.62 },
-    { x: 1250, w: 360, h: skyH * 0.74 },
+    { x: 0,    w: 320 * mScale, h: skyH * 0.56 },
+    { x: 260,  w: 380 * mScale, h: skyH * 0.70 },
+    { x: 580,  w: 330 * mScale, h: skyH * 0.58 },
+    { x: 860,  w: 400 * mScale, h: skyH * 0.68 },
+    { x: 1180, w: 350 * mScale, h: skyH * 0.55 },
   ];
   for (const m of mtns) {
-    const mx = (((m.x + mOff) % (viewW + 640)) + (viewW + 640)) % (viewW + 640) - 220;
+    const mx = (((m.x * mScale + mOff) % wrapW) + wrapW) % wrapW - 220;
     const mg = ctx.createLinearGradient(0, baseY - m.h, 0, baseY);
     mg.addColorStop(0, S.dayMode === 'night' ? '#3a4f7a' : '#6c8ab5');
     mg.addColorStop(1, S.dayMode === 'night' ? '#243554' : '#80a888');
@@ -1718,7 +1718,7 @@ function drawWorldGround(t) {
   gGrad.addColorStop(0.82, '#78c679');
   gGrad.addColorStop(1, '#e8d7a6');
   ctx.fillStyle = gGrad;
-  ctx.fillRect(-120, -120, WORLD_W + 240, WORLD_H + 240);
+  ctx.fillRect(-1600, -1600, WORLD_W + 3200, WORLD_H + 3200);
 
   // Subtle decorative grass tufts/patterns
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
@@ -1766,12 +1766,12 @@ function drawWorldGround(t) {
 
   // Snow mountain foothills at north border of playable map
   ctx.fillStyle = '#c5dec6';
-  ctx.fillRect(0, 0, WORLD_W, 380);
+  ctx.fillRect(-1600, -1200, WORLD_W + 3200, 1580);
   const footGrad = ctx.createLinearGradient(0, 260, 0, 410);
   footGrad.addColorStop(0, '#e3f1f9');
   footGrad.addColorStop(1, '#99d98c');
   ctx.fillStyle = footGrad;
-  ctx.fillRect(0, 270, WORLD_W, 140);
+  ctx.fillRect(-1600, 270, WORLD_W + 3200, 140);
 
   // Flowing Central River + Waterfall from north snowy hills
   ctx.save();
@@ -1912,12 +1912,13 @@ function drawWorldGround(t) {
 }
 
 function roundRectPath(x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
   ctx.closePath();
 }
 
@@ -1928,7 +1929,7 @@ function drawNamePill(x, y, text, bg = '#2c2420', fg = '#fff', size = 11.5) {
   const pw = tw + 16, ph = size + 10;
   ctx.fillStyle = bg;
   ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
-  roundRectPath(x - pw / 2, y - ph / 2, pw, ph, 999);
+  roundRectPath(x - pw / 2, y - ph / 2, pw, ph, ph / 2);
   ctx.fill();
   ctx.shadowColor = 'transparent';
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6; ctx.stroke();
@@ -1969,7 +1970,7 @@ function drawWorldEntities(t) {
     drawList.push({
       y: tr.y,
       fn: () => {
-        const arr = tr.set === 'japan' ? sprites.treesJapan : sprites.treesIndian;
+        const arr = sprites.treesIndian;
         const spr = arr[tr.i];
         const sway = Math.sin(t * 1.4 + tr.x * 0.03) * 0.025;
         ctx.save();
@@ -2276,8 +2277,9 @@ function tick(now) {
   }
 
   // Render
-  const skyH = viewH * 0.21;
-  ctx.clearRect(0, 0, viewW, viewH);
+  const skyH = getSkyH();
+  ctx.fillStyle = '#8fd17d';
+  ctx.fillRect(0, 0, viewW, viewH);
   // Smooth camera follow
   cam.x += (cam.tx - cam.x) * Math.min(1, dt * 6.5);
   cam.y += (cam.ty - cam.y) * Math.min(1, dt * 6.5);
@@ -2951,36 +2953,56 @@ document.querySelectorAll('[data-warp]').forEach(chip => chip.onclick = () => {
   centerCameraOn(target.x, target.y);
 });
 
-// Canvas Pointer Events: Tap-to-walk & Drag-to-pan + Wheel Zoom
+// Canvas Pointer Events: Tap-to-walk, Drag-to-pan, 2-Finger Pinch Zoom & Wheel Zoom
 let drag = { active: false, moved: false, sx: 0, sy: 0, cx: 0, cy: 0 };
+const activePtrs = new Map();
+let pinchStartDist = 0, pinchStartZoom = 1;
 canvas.addEventListener('pointerdown', e => {
   if (!S.loggedIn) return;
   unlockAudio();
+  activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePtrs.size === 2) {
+    const [a, b] = [...activePtrs.values()];
+    pinchStartDist = Math.hypot(a.x - b.x, a.y - b.y);
+    pinchStartZoom = cam.tzoom;
+    drag.active = false;
+    return;
+  }
   drag = { active: true, moved: false, sx: e.clientX, sy: e.clientY, cx: cam.tx, cy: cam.ty };
 });
 window.addEventListener('pointermove', e => {
+  if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePtrs.size === 2 && pinchStartDist > 10) {
+    const [a, b] = [...activePtrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    cam.tzoom = Math.max(0.5, Math.min(1.85, pinchStartZoom * (d / pinchStartDist)));
+    return;
+  }
   if (!drag.active) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (Math.hypot(dx, dy) > 8) drag.moved = true;
   if (drag.moved) {
-    cam.tx = Math.max(0, Math.min(WORLD_W, drag.cx - dx / cam.zoom));
-    cam.ty = Math.max(300, Math.min(WORLD_H, drag.cy - dy / cam.zoom));
+    cam.tx = Math.max(60, Math.min(WORLD_W - 60, drag.cx - dx / cam.zoom));
+    cam.ty = Math.max(380, Math.min(WORLD_H - 60, drag.cy - dy / cam.zoom));
   }
 });
-window.addEventListener('pointerup', e => {
+const onPtrEnd = e => {
+  activePtrs.delete(e.pointerId);
+  if (activePtrs.size < 2) pinchStartDist = 0;
   if (!drag.active) return;
   const wasTap = !drag.moved;
   drag.active = false;
-  if (wasTap && S.loggedIn) {
+  if (wasTap && S.loggedIn && e.type === 'pointerup') {
     const wp = screenToWorld(e.clientX, e.clientY);
     if (wp.y > 380) {
-      // Check tap on Zoo animal enclosure
       const zz = ZOO_ZONES.find(z => Math.hypot(z.x - wp.x, z.y - wp.y) < 58);
       if (zz) { reactZooAnimal(zz); return; }
       playerTarget = { x: Math.max(70, Math.min(WORLD_W - 70, wp.x)), y: Math.max(410, Math.min(WORLD_H - 40, wp.y)) };
     }
   }
-});
+};
+window.addEventListener('pointerup', onPtrEnd);
+window.addEventListener('pointercancel', onPtrEnd);
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   cam.tzoom = Math.max(0.55, Math.min(1.85, cam.tzoom - e.deltaY * 0.001));
