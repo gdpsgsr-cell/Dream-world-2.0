@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#7ec8e3" />
+<title>డ్రీమ్ వరల్డ్ 2.5D — Telugu Simulation World</title>
+<style>
+  :root {
+    --bg-cream: #fff9f0;
+    --card-bg: rgba(255, 252, 245, 0.96);
+    --ink: #2c2420;
+    --muted: #6e6056;
+    --accent: #ff7b54;
+    --accent-2: #4ea8de;
+    --accent-green: #48a96c;
+    --gold: #f5b700;
+    --danger: #e05252;
+    --border: rgba(92, 68, 52, 0.14);
+    --shadow: 0 10px 28px rgba(44, 36, 32, 0.16);
+    --radius: 18px;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #8ed6f0;
+    font-family: "Noto Sans Telugu", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+  input, select, textarea { user-select: text; font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* ===== FULLSCREEN CANVAS ===== */
+  #gameCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; touch-action: none; background: #9bdcf2;
+  }
+
+  /* ===== STEP-BY-STEP LOGIN & AVATAR WIZARD ===== */
+  #wizardOverlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: linear-gradient(180deg, #74c2ee 0%, #c8eeff 42%, #e8f7d9 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));
+    overflow: hidden;
+  }
+  .wiz-cloud {
+    position: absolute; background: rgba(255,255,255,0.82); border-radius: 999px;
+    filter: blur(0.5px); pointer-events: none; animation: driftCloud linear infinite;
+  }
+  @keyframes driftCloud { from { transform: translateX(-25vw); } to { transform: translateX(125vw); } }
+
+  .wiz-card {
+    position: relative; width: 100%; max-width: 560px; max-height: 100%;
+    background: var(--card-bg); border-radius: 24px;
+    box-shadow: var(--shadow); border: 2px solid rgba(255,255,255,0.9);
+    display: flex; flex-direction: column; overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .wiz-card { max-width: 780px; }
+  }
+  .wiz-header {
+    padding: 12px 16px 10px;
+    background: linear-gradient(135deg, #fff1dc, #ffe4e1);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .wiz-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .wiz-title { font-size: 1.08rem; font-weight: 800; color: #3d281f; display: flex; align-items: center; gap: 6px; }
+  .wiz-step-pill {
+    font-size: 0.72rem; font-weight: 700; color: #fff;
+    background: var(--accent); padding: 3px 10px; border-radius: 999px;
+  }
+  .wiz-progress {
+    margin-top: 8px; height: 6px; background: rgba(0,0,0,0.08);
+    border-radius: 999px; overflow: hidden;
+  }
+  .wiz-progress > div {
+    height: 100%; background: linear-gradient(90deg, #ff7b54, #f5b700, #48a96c);
+    transition: width 0.3s ease;
+  }
+  .wiz-body {
+    flex: 1; overflow-y: auto; padding: 14px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wiz-footer {
+    padding: 10px 14px; background: #fff6ea;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-shrink: 0;
+  }
+  .wiz-step-title { font-size: 0.98rem; font-weight: 800; margin: 0 0 4px; color: #2e2018; }
+  .wiz-step-sub { font-size: 0.78rem; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
+
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: #4a3a30; }
+  .field input, .field select {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1.5px solid rgba(92,68,52,0.22); background: #fff;
+    font-size: 0.92rem; color: var(--ink); outline: none;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,123,84,0.16); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    border: none; border-radius: 14px; padding: 10px 16px;
+    font-weight: 800; font-size: 0.88rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #ff8559, #ff5d38); color: #fff; box-shadow: 0 4px 12px rgba(255,93,56,0.32); }
+  .btn-green { background: linear-gradient(135deg, #52c07a, #379259); color: #fff; box-shadow: 0 4px 12px rgba(55,146,89,0.28); }
+  .btn-blue { background: linear-gradient(135deg, #5cb4eb, #3383c5); color: #fff; }
+  .btn-soft { background: #f2e8da; color: #4a3a30; }
+  .btn-danger { background: #e05252; color: #fff; }
+  .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 11px; }
+
+  .seg-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .seg-tab {
+    padding: 9px 10px; border-radius: 12px; border: 2px solid transparent;
+    background: #f3ebe0; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    text-align: center; color: #5b4b40;
+  }
+  .seg-tab.active {
+    background: #fff; border-color: var(--accent); color: #d84d27;
+    box-shadow: 0 3px 10px rgba(255,123,84,0.18);
+  }
+
+  .pick-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .pick-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .pick-card {
+    background: #fff; border: 2px solid rgba(92,68,52,0.14);
+    border-radius: 14px; padding: 7px 6px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .pick-card:active { transform: scale(0.96); }
+  .pick-card.selected {
+    border-color: var(--accent); background: #fff4ed;
+    box-shadow: 0 4px 12px rgba(255,123,84,0.22);
+  }
+  .pick-card canvas, .pick-card img {
+    width: 100%; height: 76px; object-fit: contain; pointer-events: none;
+  }
+  .pick-card.tall canvas, .pick-card.tall img { height: 92px; }
+  .pick-label { font-size: 0.72rem; font-weight: 700; color: #3a2d25; line-height: 1.25; }
+  .pick-sub { font-size: 0.65rem; color: var(--muted); }
+
+  .preview-stage {
+    background: radial-gradient(circle at 50% 35%, #fffef8, #e6f6e4);
+    border: 2px dashed rgba(72,169,108,0.35); border-radius: 16px;
+    padding: 8px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .preview-stage canvas { width: 92px; height: 100px; flex-shrink: 0; }
+  .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18); cursor: pointer;
+  }
+  .swatch.selected { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 11px; border-radius: 999px; background: #f2e8da;
+    font-size: 0.76rem; font-weight: 700; color: #4a3a30; cursor: pointer; border: 1.5px solid transparent;
+  }
+  .chip.selected { background: #fff0e7; border-color: var(--accent); color: #cc4420; }
+
+  .info-banner {
+    background: #eef7ff; border: 1px solid #b8d9f5; color: #1e4b73;
+    border-radius: 12px; padding: 8px 10px; font-size: 0.75rem; line-height: 1.45; margin-bottom: 10px;
+  }
+  .warn-banner {
+    background: #fff6e0; border: 1px solid #f2ce74; color: #6e4e08;
+    border-radius: 12px; padding: 8px 10px; font-size: 0.75rem; line-height: 1.45; margin-bottom: 10px;
+  }
+  .sum-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;
+  }
+  .sum-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .sum-box canvas { width: 46px; height: 46px; flex-shrink: 0; }
+  .sum-box .t { font-size: 0.68rem; color: var(--muted); }
+  .sum-box .v { font-size: 0.8rem; font-weight: 800; color: #2f231b; }
+
+  .asset-loading-bar {
+    font-size: 0.72rem; color: #4a3a30; background: rgba(255,255,255,0.75);
+    padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 6px; font-weight: 700;
+  }
+
+  /* ===== IN-GAME HUD (PORTRAIT & LANDSCAPE SAFE) ===== */
+  #hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 20;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal));
+  }
+  .hud-top {
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .hud-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .hud-group {
+    display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
+    overflow-x: auto; scrollbar-width: none; pointer-events: auto; max-width: 100%;
+  }
+  .hud-group::-webkit-scrollbar { display: none; }
+  .hud-pill {
+    background: rgba(255, 252, 244, 0.9); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.9);
+    border-radius: 999px; padding: 5px 10px;
+    font-size: 0.74rem; font-weight: 800; color: #2c2420;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    pointer-events: auto; cursor: pointer;
+  }
+  .hud-pill.dark { background: rgba(34, 42, 62, 0.85); color: #fff; border-color: rgba(255,255,255,0.22); }
+  .hud-pill.accent { background: linear-gradient(135deg, #ff8559, #ff5d38); color: #fff; border-color: #fff; }
+  .hud-pill.gold { background: linear-gradient(135deg, #ffd166, #f59f00); color: #3a2600; border-color: #fff; }
+  .hud-pill.green { background: linear-gradient(135deg, #52c07a, #379259); color: #fff; border-color: #fff; }
+  .hud-pill:active { transform: scale(0.95); }
+
+  .hud-mid-right {
+    position: fixed; right: calc(10px + var(--sar)); top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 6px; z-index: 21; pointer-events: auto;
+  }
+  .round-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid #fff; background: rgba(255,252,244,0.92);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18); font-size: 1.05rem;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .round-btn:active { transform: scale(0.92); }
+
+  .subtitle-toast {
+    align-self: center; max-width: min(92vw, 480px);
+    background: rgba(28, 22, 18, 0.86); color: #fff;
+    padding: 7px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.28); text-align: center;
+    border: 1px solid rgba(255,255,255,0.2); pointer-events: none;
+    line-height: 1.35;
+  }
+
+  .hud-bottom {
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .action-bar {
+    align-self: center; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+    pointer-events: auto;
+  }
+  .warp-strip {
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px;
+    pointer-events: auto;
+  }
+  .warp-strip::-webkit-scrollbar { display: none; }
+  .warp-chip {
+    background: rgba(255,252,244,0.92); border: 1.5px solid rgba(255,255,255,0.95);
+    border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800;
+    color: #2f231b; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .warp-chip.active { background: #2c2420; color: #fff; }
+
+  /* Virtual Joystick */
+  #joystick {
+    position: fixed; left: calc(14px + var(--sal)); bottom: calc(74px + var(--sab));
+    width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(255,255,255,0.28); border: 2px solid rgba(255,255,255,0.65);
+    backdrop-filter: blur(4px); z-index: 22; pointer-events: auto;
+    display: flex; align-items: center; justify-content: center; touch-action: none;
+  }
+  #joyKnob {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255, 123, 84, 0.9); border: 2.5px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.22); pointer-events: none;
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #joystick { width: 82px; height: 82px; bottom: calc(56px + var(--sab)); }
+    #joyKnob { width: 34px; height: 34px; }
+    .hud-pill { padding: 4px 8px; font-size: 0.7rem; }
+  }
+
+  /* ===== MODAL PANELS ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(20, 16, 14, 0.56); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal));
+  }
+  .modal {
+    width: 100%; max-width: 540px; max-height: 92dvh;
+    background: #fffaf2; border-radius: 22px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.32); border: 2px solid #fff;
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .modal { max-width: 720px; }
+  }
+  .modal-head {
+    padding: 12px 15px; background: linear-gradient(135deg, #ffeeda, #ffe2dc);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .modal-head h3 { margin: 0; font-size: 0.98rem; font-weight: 800; color: #362219; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,0.85); font-size: 1rem; font-weight: 800; cursor: pointer;
+  }
+  .modal-body {
+    padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1;
+  }
+  .card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 15px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 0.86rem; color: #362219; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .btn-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  /* Visual House Interior */
+  .interior-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  @media (max-width: 420px) { .interior-grid { grid-template-columns: 1fr; } }
+  .room-box {
+    border-radius: 14px; padding: 10px; border: 2px solid rgba(92,68,52,0.12);
+    position: relative; overflow: hidden; min-height: 112px;
+  }
+  .room-living { background: linear-gradient(135deg, #fff2dc, #f6ddc0); }
+  .room-bed { background: linear-gradient(135deg, #e7efff, #d6e4ff); }
+  .room-kitchen { background: linear-gradient(135deg, #eefbe9, #d5f2cb); }
+  .room-garden { background: linear-gradient(135deg, #e3f9dc, #b7e6a8); }
+  .smart-tv {
+    background: #141926; color: #7ce8ff; border: 3px solid #303a4f;
+    border-radius: 8px; padding: 8px; text-align: center; font-size: 0.72rem;
+    font-weight: 700; margin-top: 6px; min-height: 44px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .smart-tv.on { background: linear-gradient(135deg, #1b2d56, #5e2750, #c8553d); color: #fff; }
+
+  /* Movie Theater Hall */
+  .cinema-screen {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #ff8c24 0%, #7a2614 55%, #160c0b 100%);
+    padding: 14px; text-align: center; color: #ffe8a3;
+    border: 4px solid #3a2314; box-shadow: 0 0 28px rgba(255,140,36,0.45);
+    margin-bottom: 12px;
+  }
+  .cinema-screen.zoomed { padding: 24px 16px; }
+  .cinema-seats {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    background: #231418; padding: 10px; border-radius: 14px;
+  }
+  .seat-btn {
+    padding: 8px 2px; border-radius: 8px 8px 4px 4px; border: 1.5px solid #ff9999;
+    background: #9e2a2b; color: #fff; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    text-align: center; line-height: 1.2;
+  }
+  .seat-btn.occupied { background: #3b5998; border-color: #9ec5fe; }
+  .seat-btn.me { background: #f59f00; color: #2d1b00; border-color: #fff; }
+
+  /* Phone Chat */
+  .phone-frame {
+    background: #141923; border-radius: 24px; padding: 10px; border: 3px solid #38445c;
+    color: #fff;
+  }
+  .phone-screen {
+    background: #f5f7fb; color: #222; border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; height: min(56dvh, 380px);
+  }
+  .phone-top {
+    background: linear-gradient(135deg, #2b6cb0, #4299e1); color: #fff;
+    padding: 8px 12px; font-size: 0.8rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chat-log {
+    flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .bubble {
+    max-width: 82%; padding: 7px 11px; border-radius: 14px; font-size: 0.78rem; line-height: 1.38;
+  }
+  .bubble.me { align-self: flex-end; background: #ff7b54; color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.other { align-self: flex-start; background: #fff; border: 1px solid #dbe2ef; border-bottom-left-radius: 4px; }
+  .bubble .who { font-size: 0.64rem; font-weight: 800; opacity: 0.78; margin-bottom: 2px; }
+  .phone-input {
+    display: flex; gap: 6px; padding: 8px; background: #fff; border-top: 1px solid #e2e8f0;
+  }
+  .phone-input input {
+    flex: 1; border: 1.5px solid #cbd5e0; border-radius: 999px; padding: 8px 12px; font-size: 0.82rem; outline: none;
+  }
+
+  /* Ferris Wheel Ride Overlay */
+  .wheel-ride-box {
+    background: linear-gradient(180deg, #1b2845 0%, #4b3869 50%, #ff9a76 100%);
+    border-radius: 16px; padding: 14px; color: #fff; text-align: center;
+    position: relative; overflow: hidden; margin-bottom: 10px;
+  }
+
+  /* Asset checklist table */
+  .asset-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; font-size: 0.72rem; }
+  @media (max-width: 420px) { .asset-list { grid-template-columns: 1fr; } }
+  .asset-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px; border-radius: 9px; background: #f8f3eb; border: 1px solid var(--border);
+  }
+  .asset-row.ok { background: #eafaf0; border-color: #a9e0be; }
+  .asset-row.miss { background: #fff0f0; border-color: #f3b5b5; }
+  .asset-row label {
+    font-size: 0.66rem; font-weight: 700; color: #2b6cb0; cursor: pointer; text-decoration: underline;
+  }
+  .asset-row input[type=file] { display: none; }
+
+  .pill-tag {
+    display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 2px 7px;
+    border-radius: 999px; background: #eef2ff; color: #3730a3;
+  }
+  .pill-tag.green { background: #dcfce7; color: #166534; }
+  .pill-tag.red { background: #fee2e2; color: #991b1b; }
+  .pill-tag.amber { background: #fef3c7; color: #92400e; }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- ===== STEP-BY-STEP LOGIN & AVATAR WIZARD ===== -->
+<div id="wizardOverlay">
+  <div class="wiz-cloud" style="top:8%; width:130px; height:40px; animation-duration:36s; animation-delay:-4s;"></div>
+  <div class="wiz-cloud" style="top:19%; width:95px; height:30px; animation-duration:44s; animation-delay:-18s;"></div>
+  <div class="wiz-cloud" style="top:72%; width:150px; height:44px; animation-duration:50s; animation-delay:-10s;"></div>
+
+  <div class="wiz-card">
+    <div class="wiz-header">
+      <div class="wiz-title-row">
+        <div class="wiz-title">🌸 డ్రీమ్ వరల్డ్ 2.5D</div>
+        <div class="wiz-step-pill" id="wizStepBadge">స్టెప్ 1 / 6</div>
+      </div>
+      <div class="wiz-progress"><div id="wizProgBar" style="width:16.6%"></div></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+        <div class="asset-loading-bar" id="wizAssetStatus">⏳ PNG చిత్రాలు లోడ్ అవుతున్నాయి...</div>
+        <button class="btn btn-soft btn-sm" id="wizSoundBtn" type="button">🔊 సౌండ్ ఆన్</button>
+      </div>
+    </div>
+    <div class="wiz-body" id="wizBody"></div>
+    <div class="wiz-footer">
+      <button class="btn btn-soft" id="wizBackBtn" type="button">⬅️ వెనుకకు</button>
+      <button class="btn btn-primary" id="wizNextBtn" type="button">తర్వాత ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IN-GAME HUD ===== -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-row">
+      <div class="hud-group">
+        <div class="hud-pill accent" id="hudCoins">🪙 500</div>
+        <div class="hud-pill" id="hudTime" title="పగలు/రాత్రి మార్చండి">☀️ పగలు</div>
+        <div class="hud-pill dark" id="hudHear">🔊 శబ్దం: ప్రశాంతం</div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill" id="hudAudioBtn">🔊 మ్యూట్</div>
+        <div class="hud-pill gold" id="hudAdminBtn">👑 అడ్మిన్</div>
+        <div class="hud-pill" id="hudLogoutBtn">🔴 లాగౌట్</div>
+      </div>
+    </div>
+    <div class="hud-row">
+      <div class="hud-group">
+        <div class="hud-pill green" id="hudPetToggle">🐾 పెట్: ఇంట్లో</div>
+        <div class="hud-pill blue" id="hudDriveToggle" style="background:linear-gradient(135deg,#5cb4eb,#3383c5);color:#fff;border-color:#fff;">🚗 డ్రైవ్</div>
+        <div class="hud-pill" id="hudBotsBtn">🤖 ప్రభాస్ & శ్రీకాంత్</div>
+        <div class="hud-pill" id="hudPhoneBtn">📱 ఫోన్</div>
+        <div class="hud-pill" id="hudAvatarBtn">👕 అవతార్</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subtitle-toast hidden" id="subtitleToast"></div>
+
+  <div class="hud-bottom">
+    <div class="action-bar" id="contextActions"></div>
+    <div class="warp-strip" id="warpStrip">
+      <div class="warp-chip" data-warp="lobby">🚪 లాబీ</div>
+      <div class="warp-chip" data-warp="myhouse">🏠 నా ఇల్లు</div>
+      <div class="warp-chip" data-warp="theater">🎬 వారణాసి</div>
+      <div class="warp-chip" data-warp="wheel">🎡 జెయింట్ వీల్</div>
+      <div class="warp-chip" data-warp="zoo">🦁 జూ పార్క్</div>
+      <div class="warp-chip" data-warp="farm">🌾 పొలం</div>
+      <div class="warp-chip" data-warp="forest">🌲 అడవి</div>
+      <div class="warp-chip" data-warp="beach">🏖️ బీచ్</div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Floating Camera / Horn Controls -->
+<div class="hud-mid-right hidden" id="sideControls">
+  <button class="round-btn" id="btnZoomIn" title="జూమ్ ఇన్">➕</button>
+  <button class="round-btn" id="btnZoomOut" title="జూమ్ అవుట్">➖</button>
+  <button class="round-btn" id="btnCenter" title="నా దగ్గరికి">🎯</button>
+  <button class="round-btn hidden" id="btnHorn" title="హారన్">📯</button>
+  <button class="round-btn" id="btnJoyToggle" title="జాయ్‌స్టిక్">🕹️</button>
+</div>
+
+<!-- Virtual Touch Joystick -->
+<div id="joystick" class="hidden"><div id="joyKnob"></div></div>
+
+<!-- Generic Modal Backdrop -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">వివరాలు</h3>
+      <button class="modal-close" id="modalCloseBtn" type="button">✖</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// =========================================================================
+// 1. ASSET CONFIGURATION (17 EXACT PNG FILENAMES IN SAME FOLDER AS index.html)
+// =========================================================================
+const ASSET_FILES = [
+  { key: 'house1',       file: 'house1.png',       label: 'హౌస్ 1 (కాటేజ్ విల్లా)', type: 'single' },
+  { key: 'house2',       file: 'house2.png',       label: 'హౌస్ 2 (మోడర్న్ రూఫ్‌టాప్)', type: 'single' },
+  { key: 'house3',       file: 'house3.png',       label: 'హౌస్ 3 (ఇండియన్ డ్యూప్లెక్స్)', type: 'single' },
+  { key: 'house4',       file: 'house4.png',       label: 'హౌస్ 4 (లేక్‌సైడ్ బంగ్లా)', type: 'single' },
+  { key: 'theater',      file: 'theater.png',      label: 'వారణాసి థియేటర్', type: 'single' },
+  { key: 'wheel',        file: 'wheel.png',        label: 'జెయింట్ వీల్', type: 'single' },
+  { key: 'zoo',          file: 'zoo.png',          label: 'జూ పార్క్', type: 'single' },
+  { key: 'car1',         file: 'car1.png',         label: 'తెలుపు లగ్జరీ SUV', type: 'single', vehicle: true },
+  { key: 'car2',         file: 'car2.png',         label: 'నీలం 4x4 SUV', type: 'single', vehicle: true },
+  { key: 'car3',         file: 'car3.png',         label: 'నలుపు ఆఫ్-రోడ్ SUV', type: 'single', vehicle: true },
+  { key: 'bikes',        file: 'bikes.png',        label: '2 బైక్‌లు', type: 'sheet', cols: 2, rows: 1, vehicle: true },
+  { key: 'trees_indian', file: 'trees_indian.png', label: '6 ఇండియన్ చెట్లు', type: 'sheet', cols: 3, rows: 2 },
+  { key: 'trees_japan',  file: 'trees_japan.png',  label: '4 జపాన్ చెట్లు', type: 'sheet', cols: 2, rows: 2 },
+  { key: 'pets',         file: 'pets.png',         label: '6 క్యూట్ పెట్స్', type: 'sheet', cols: 6, rows: 1 },
+  { key: 'avatars1',     file: 'avatars1.png',     label: '6 క్యూట్ అవతార్లు', type: 'sheet', cols: 6, rows: 1 },
+  { key: 'avatars2',     file: 'avatars2.png',     label: '6 దేశీ అవతార్లు', type: 'sheet', cols: 6, rows: 1 },
+  { key: 'avatars3',     file: 'avatars3.png',     label: '6 మోడ్రన్ ఇండియన్ అవతార్లు', type: 'sheet', cols: 6, rows: 1 },
+];
+
+// Raw & processed sprites
+const assetStatus = {};   // key -> 'loading' | 'ok' | 'miss'
+const sprites = {
+  houses: {},             // house1..house4 -> canvas/img
+  theater: null,
+  wheel: null,
+  zoo: null,
+  cars: {},               // car1..car3 -> canvas/img
+  bikes: [],              // [cruiser, superbike]
+  treesIndian: [],        // [banyan, pine, coconut, pink, gulmohar, mango]
+  treesJapan: [],         // [sakura, maple, bamboo, bonsai]
+  pets: [],               // [golden, husky, cat, bunny, parrot, panda]
+  avatars: [],            // 18 items: 0..5 (avatars1), 6..11 (avatars2), 12..17 (avatars3)
+};
+
+// Catalogs
+const HOUSE_LIST = [
+  { id: 'house1', name: 'కాటేజ్ ఆర్చ్ విల్లా', desc: 'రాతి గేటు & పూల తోట' },
+  { id: 'house2', name: 'మోడర్న్ రూఫ్‌టాప్ విల్లా', desc: 'వుడ్-గ్లాస్ & లైట్స్' },
+  { id: 'house3', name: 'ఇండియన్ డ్యూప్లెక్స్', desc: 'ఊయల & మామిడి చెట్టు' },
+  { id: 'house4', name: 'లేక్‌సైడ్ బంగ్లా', desc: 'పడవ & వెనుక నీళ్లు' },
+];
+const VEHICLE_LIST = [
+  { id: 'car1',  name: 'తెలుపు SUV', seats: 4, kind: 'car', speed: 290 },
+  { id: 'car2',  name: 'నీలం 4x4 SUV', seats: 4, kind: 'car', speed: 300 },
+  { id: 'car3',  name: 'నలుపు ఆఫ్-రోడ్ SUV', seats: 4, kind: 'car', speed: 295 },
+  { id: 'bike0', name: 'క్రూజర్ బైక్', seats: 2, kind: 'bike', speed: 330 },
+  { id: 'bike1', name: 'స్పోర్ట్స్ సూపర్‌బైక్', seats: 2, kind: 'bike', speed: 365 },
+];
+const PET_LIST = [
+  { idx: 0, name: 'గోల్డెన్ పప్పీ', sound: 'bark' },
+  { idx: 1, name: 'హస్కీ పప్పీ', sound: 'bark' },
+  { idx: 2, name: 'పెర్షియన్ పిల్లి', sound: 'meow' },
+  { idx: 3, name: 'చిన్న కుందేలు', sound: 'chirp' },
+  { idx: 4, name: 'ఆకుపచ్చ చిలుక', sound: 'parrot' },
+  { idx: 5, name: 'బేబీ పాండా', sound: 'cute' },
+];
+const AVATAR_CATALOG = [
+  // Male (9)
+  { idx: 0,  gender: 'M', name: 'క్యాజువల్ హూడీ & క్యాప్' },
+  { idx: 1,  gender: 'M', name: 'జాకెట్ & సన్‌గ్లాసెస్' },
+  { idx: 2,  gender: 'M', name: 'గోల్డ్ కుర్తా ఫెస్టివ్' },
+  { idx: 6,  gender: 'M', name: 'పంచె-చొక్కా (దేశీ)' },
+  { idx: 7,  gender: 'M', name: 'కుర్తా & నెహ్రూ జాకెట్' },
+  { idx: 8,  gender: 'M', name: 'బ్లూ ప్రింటెడ్ కుర్తా-జీన్స్' },
+  { idx: 12, gender: 'M', name: 'చెక్స్ షర్ట్ & వాచ్' },
+  { idx: 13, gender: 'M', name: 'క్రీమ్ కుర్తా-స్పెడ్స్' },
+  { idx: 14, gender: 'M', name: 'స్ట్రీట్‌వేర్ జాకెట్ & చైన్' },
+  // Female (9)
+  { idx: 3,  gender: 'F', name: 'పింక్ ఫ్రాక్ క్యూట్' },
+  { idx: 4,  gender: 'F', name: 'డెనిమ్ జాకెట్ & స్పెడ్స్' },
+  { idx: 5,  gender: 'F', name: 'పట్టుచీర & మల్లెపూలు' },
+  { idx: 9,  gender: 'F', name: 'లంగావోణీ (దేశీ)' },
+  { idx: 10, gender: 'F', name: 'పీచ్ అనార్కలీ & బొట్టు' },
+  { idx: 11, gender: 'F', name: 'రెడ్ ఫెస్టివ్ లెహంగా' },
+  { idx: 15, gender: 'F', name: 'కుర్తీ-జీన్స్ & జుంకీలు' },
+  { idx: 16, gender: 'F', name: 'కాటన్ చీర & స్పెడ్స్' },
+  { idx: 17, gender: 'F', name: 'మింట్ ఫ్లోరల్ ఇండో-వెస్ట్రన్' },
+];
+const TAG_COLORS = ['#4ea8de', '#ff7b54', '#48a96c', '#9b5de5', '#f15bb5', '#e6a100', '#2d3748'];
+const ACCESSORY_LIST = [
+  { id: 'none', name: 'ఏమీ వద్దు', icon: '✨' },
+  { id: 'crown', name: 'క్రౌన్', icon: '👑' },
+  { id: 'flower', name: 'మల్లె/పువ్వు', icon: '🌸' },
+  { id: 'glasses', name: 'స్పెడ్స్ స్టైల్', icon: '🕶️' },
+  { id: 'headphone', name: 'హెడ్‌ఫోన్స్', icon: '🎧' },
+  { id: 'heart', name: 'లవ్ స్టిక్కర్', icon: '💖' },
+];
+
+// =========================================================================
+// 2. SMART WHITE-BG REMOVAL & PROJECTION AUTO-SLICER (CORS-SAFE!)
+// =========================================================================
+function removeExteriorWhite(img, isVehicle = false) {
+  const natW = img.naturalWidth || img.width;
+  const natH = img.naturalHeight || img.height;
+  const maxDim = 1024;
+  const scale = Math.min(1, maxDim / Math.max(natW, natH));
+  const w = Math.max(1, Math.round(natW * scale));
+  const h = Math.max(1, Math.round(natH * scale));
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const cx = off.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, w, h);
+
+  let imgData;
+  try {
+    imgData = cx.getImageData(0, 0, w, h);
+  } catch (e) {
+    // file:// CORS restriction — return unmodified image safely
+    return img;
+  }
+
+  const d = imgData.data;
+  const idx = (x, y) => (y * w + x) * 4;
+  // Check if corners are already transparent
+  const corners = [idx(0,0), idx(w-1,0), idx(0,h-1), idx(w-1,h-1)];
+  const opaqueWhiteCorners = corners.filter(i => {
+    const r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
+    return a > 200 && r > 228 && g > 228 && b > 228;
+  }).length;
+
+  if (opaqueWhiteCorners >= 2) {
+    const thr = isVehicle ? 241 : 233;
+    const satThr = isVehicle ? 13 : 20;
+    const isBg = (i) => {
+      const r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
+      if (a < 30) return true;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      return r >= thr && g >= thr && b >= thr && (mx - mn) <= satThr;
+    };
+    const visited = new Uint8Array(w * h);
+    const stack = new Int32Array(w * h);
+    let sp = 0;
+    const push = (x, y) => {
+      const p = y * w + x;
+      if (visited[p]) return;
+      if (isBg(p * 4)) {
+        visited[p] = 1;
+        stack[sp++] = p;
+      }
+    };
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+
+    while (sp > 0) {
+      const p = stack[--sp];
+      const pi = p * 4;
+      d[pi + 3] = 0;
+      const x = p % w, y = (p - x) / w;
+      if (x > 0) push(x - 1, y);
+      if (x < w - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1);
+      if (y < h - 1) push(x, y + 1);
+    }
+
+    // Light edge anti-aliasing feather pass so white halos disappear cleanly
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const p = y * w + x, pi = p * 4;
+        if (d[pi + 3] === 0) continue;
+        if (d[(p-1)*4+3]===0 || d[(p+1)*4+3]===0 || d[(p-w)*4+3]===0 || d[(p+w)*4+3]===0) {
+          const r = d[pi], g = d[pi+1], b = d[pi+2];
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          const lum = (r + g + b) / 3;
+          if (lum > 224 && (mx - mn) < 26) {
+            d[pi + 3] = Math.min(d[pi + 3], 60);
+          }
+        }
+      }
+    }
+    cx.putImageData(imgData, 0, 0);
+  }
+  return off;
+}
+
+function trimCanvas(srcCanvas, x0, y0, cw, ch) {
+  let ctx, data;
+  try {
+    ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+    data = ctx.getImageData(x0, y0, cw, ch).data;
+  } catch (e) {
+    // Fallback without trimming
+    const out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    out.getContext('2d').drawImage(srcCanvas, x0, y0, cw, ch, 0, 0, cw, ch);
+    return out;
+  }
+  let minX = cw, maxX = -1, minY = ch, maxY = -1;
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      if (data[(y * cw + x) * 4 + 3] > 28) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) {
+    const out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    out.getContext('2d').drawImage(srcCanvas, x0, y0, cw, ch, 0, 0, cw, ch);
+    return out;
+  }
+  const pad = 3;
+  minX = Math.max(0, minX - pad);
+  minY = Math.max(0, minY - pad);
+  maxX = Math.min(cw - 1, maxX + pad);
+  maxY = Math.min(ch - 1, maxY + pad);
+  const nw = maxX - minX + 1, nh = maxY - minY + 1;
+  const out = document.createElement('canvas');
+  out.width = nw; out.height = nh;
+  out.getContext('2d').drawImage(srcCanvas, x0 + minX, y0 + minY, nw, nh, 0, 0, nw, nh);
+  return out;
+}
+
+// Valley-guided sheet slicer — finds lowest alpha-density divider around expected grid seams!
+function sliceSheet(cleanCanvas, cols, rows) {
+  const w = cleanCanvas.width || cleanCanvas.naturalWidth;
+  const h = cleanCanvas.height || cleanCanvas.naturalHeight;
+  let imgData;
+  try {
+    imgData = cleanCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+  } catch (e) {
+    const arr = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const out = document.createElement('canvas');
+        const cw = Math.floor(w / cols), ch = Math.floor(h / rows);
+        out.width = cw; out.height = ch;
+        out.getContext('2d').drawImage(cleanCanvas, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
+        arr.push(out);
+      }
+    }
+    return arr;
+  }
+
+  // Row dividers
+  const yCuts = [0];
+  if (rows > 1) {
+    const rowDens = new Float32Array(h);
+    for (let y = 0; y < h; y++) {
+      let s = 0;
+      for (let x = 0; x < w; x += 2) s += imgData[(y * w + x) * 4 + 3] > 30 ? 1 : 0;
+      rowDens[y] = s;
+    }
+    for (let r = 1; r < rows; r++) {
+      const exp = Math.floor((h * r) / rows);
+      const rad = Math.floor(h / (rows * 3.2));
+      let bestY = exp, bestV = Infinity;
+      for (let y = Math.max(1, exp - rad); y < Math.min(h - 1, exp + rad); y++) {
+        if (rowDens[y] < bestV) { bestV = rowDens[y]; bestY = y; }
+      }
+      yCuts.push(bestY);
+    }
+  }
+  yCuts.push(h);
+
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    const ry0 = yCuts[r], ry1 = yCuts[r + 1];
+    const xCuts = [0];
+    if (cols > 1) {
+      const colDens = new Float32Array(w);
+      for (let x = 0; x < w; x++) {
+        let s = 0;
+        for (let y = ry0; y < ry1; y += 2) s += imgData[(y * w + x) * 4 + 3] > 30 ? 1 : 0;
+        colDens[x] = s;
+      }
+      for (let c = 1; c < cols; c++) {
+        const exp = Math.floor((w * c) / cols);
+        const rad = Math.floor(w / (cols * 2.8));
+        let bestX = exp, bestV = Infinity;
+        for (let x = Math.max(1, exp - rad); x < Math.min(w - 1, exp + rad); x++) {
+          if (colDens[x] < bestV) { bestV = colDens[x]; bestX = x; }
+        }
+        xCuts.push(bestX);
+      }
+    }
+    xCuts.push(w);
+    for (let c = 0; c < cols; c++) {
+      const cx0 = xCuts[c], cx1 = xCuts[c + 1];
+      cells.push(trimCanvas(cleanCanvas, cx0, ry0, Math.max(1, cx1 - cx0), Math.max(1, ry1 - ry0)));
+    }
+  }
+  return cells;
+}
+
+function registerLoadedAsset(def, img) {
+  const clean = removeExteriorWhite(img, !!def.vehicle);
+  if (def.type === 'single') {
+    const trimmed = clean.getContext ? trimCanvas(clean, 0, 0, clean.width, clean.height) : clean;
+    if (def.key.startsWith('house')) sprites.houses[def.key] = trimmed;
+    else if (def.key.startsWith('car')) sprites.cars[def.key] = trimmed;
+    else sprites[def.key] = trimmed;
+  } else {
+    const pieces = sliceSheet(clean, def.cols, def.rows);
+    if (def.key === 'bikes') sprites.bikes = pieces;
+    else if (def.key === 'trees_indian') sprites.treesIndian = pieces;
+    else if (def.key === 'trees_japan') sprites.treesJapan = pieces;
+    else if (def.key === 'pets') sprites.pets = pieces;
+    else if (def.key === 'avatars1') { for (let i = 0; i < 6; i++) sprites.avatars[i] = pieces[i]; }
+    else if (def.key === 'avatars2') { for (let i = 0; i < 6; i++) sprites.avatars[6 + i] = pieces[i]; }
+    else if (def.key === 'avatars3') { for (let i = 0; i < 6; i++) sprites.avatars[12 + i] = pieces[i]; }
+  }
+  assetStatus[def.key] = 'ok';
+}
+
+function loadAllAssets(onUpdate) {
+  let done = 0;
+  ASSET_FILES.forEach(def => {
+    assetStatus[def.key] = 'loading';
+    const img = new Image();
+    img.onload = () => {
+      try { registerLoadedAsset(def, img); } catch (err) { assetStatus[def.key] = 'miss'; }
+      done++;
+      if (onUpdate) onUpdate(done, ASSET_FILES.length);
+    };
+    img.onerror = () => {
+      assetStatus[def.key] = 'miss';
+      done++;
+      if (onUpdate) onUpdate(done, ASSET_FILES.length);
+    };
+    img.src = './' + def.file + '?v=1';
+  });
+}
+
+function getVehicleSprite(id) {
+  if (!id) return null;
+  if (id === 'bike0') return sprites.bikes[0] || null;
+  if (id === 'bike1') return sprites.bikes[1] || null;
+  return sprites.cars[id] || null;
+}
+
+// =========================================================================
+// 3. SOUND & TELUGU VOICE-OVER ENGINE (Web Audio Proximity + SpeechSynthesis)
+// =========================================================================
+let audioCtx = null;
+let audioUnlocked = false;
+let soundMuted = false;
+let ambientNodes = null;
+let lastSpeakTime = 0;
+let lastHearLabel = 'ప్రశాంతం';
+
+function unlockAudio() {
+  if (soundMuted) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && !ambientNodes) initAmbientMixer();
+    audioUnlocked = true;
+    const sb = document.getElementById('wizSoundBtn');
+    if (sb) sb.textContent = '✅ సౌండ్ ఆన్ ఉంది';
+  } catch (e) {}
+}
+
+function makeNoiseBuffer(ctx, secs = 2) {
+  const sr = ctx.sampleRate;
+  const buf = ctx.createBuffer(1, sr * secs, sr);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) {
+    const w = Math.random() * 2 - 1;
+    last = (last + 0.04 * w) / 1.04;
+    data[i] = last * 2.5;
+  }
+  return buf;
+}
+
+function initAmbientMixer() {
+  if (!audioCtx) return;
+  const nbuf = makeNoiseBuffer(audioCtx, 3);
+  const mkLoop = (freq, type, vol) => {
+    const src = audioCtx.createBufferSource();
+    src.buffer = nbuf; src.loop = true;
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = type; flt.frequency.value = freq;
+    const g = audioCtx.createGain(); g.gain.value = vol;
+    src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+    src.start();
+    return { g, flt };
+  };
+  const river = mkLoop(520, 'bandpass', 0);
+  const ocean = mkLoop(220, 'lowpass', 0);
+  const wind = mkLoop(340, 'bandpass', 0.008);
+
+  // Wheel / Cinema gentle synth drone
+  const engOsc = audioCtx.createOscillator();
+  engOsc.type = 'sawtooth'; engOsc.frequency.value = 64;
+  const engFlt = audioCtx.createBiquadFilter(); engFlt.type = 'lowpass'; engFlt.frequency.value = 180;
+  const engGain = audioCtx.createGain(); engGain.gain.value = 0;
+  engOsc.connect(engFlt); engFlt.connect(engGain); engGain.connect(audioCtx.destination);
+  engOsc.start();
+
+  ambientNodes = { river, ocean, wind, engGain, engOsc, wheelTick: 0, theaterTick: 0, birdTick: 0 };
+}
+
+function playTone(freq, dur = 0.14, type = 'sine', vol = 0.08, endFreq = null) {
+  if (soundMuted || !audioCtx || audioCtx.state !== 'running') return;
+  try {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+
+function playSFX(kind) {
+  if (soundMuted) return;
+  unlockAudio();
+  if (!audioCtx) return;
+  if (kind === 'click') playTone(620, 0.06, 'sine', 0.05, 840);
+  else if (kind === 'coin') { playTone(880, 0.08, 'triangle', 0.09); setTimeout(() => playTone(1320, 0.14, 'triangle', 0.09), 75); }
+  else if (kind === 'ticket') { playTone(440, 0.09, 'square', 0.06); setTimeout(() => playTone(660, 0.12, 'triangle', 0.08), 90); setTimeout(() => playTone(880, 0.18, 'sine', 0.08), 180); }
+  else if (kind === 'horn') { playTone(410, 0.22, 'sawtooth', 0.065); playTone(515, 0.22, 'sawtooth', 0.055); }
+  else if (kind === 'lion') { playTone(135, 0.55, 'sawtooth', 0.11, 58); setTimeout(() => playTone(110, 0.35, 'sawtooth', 0.08, 48), 180); }
+  else if (kind === 'elephant') { playTone(320, 0.18, 'sawtooth', 0.08, 760); setTimeout(() => playTone(740, 0.42, 'sawtooth', 0.09, 260), 170); }
+  else if (kind === 'deer') { playTone(540, 0.16, 'triangle', 0.06, 390); }
+  else if (kind === 'peacock' || kind === 'parrot' || kind === 'chirp') { playTone(1250, 0.1, 'sine', 0.055, 1900); setTimeout(() => playTone(1500, 0.12, 'sine', 0.05, 1100), 110); }
+  else if (kind === 'bark') { playTone(340, 0.08, 'sawtooth', 0.065, 190); setTimeout(() => playTone(380, 0.09, 'sawtooth', 0.065, 200), 140); }
+  else if (kind === 'meow') { playTone(680, 0.28, 'triangle', 0.07, 460); }
+  else if (kind === 'cute') { playTone(580, 0.12, 'sine', 0.07, 820); }
+  else if (kind === 'cinema') { playTone(196, 0.45, 'sawtooth', 0.06); playTone(294, 0.55, 'triangle', 0.07); setTimeout(() => playTone(392, 0.7, 'triangle', 0.08), 180); }
+}
+
+let subtitleTimer = null;
+function showSubtitle(speaker, text) {
+  const el = document.getElementById('subtitleToast');
+  el.textContent = speaker ? `${speaker}: ${text}` : text;
+  el.classList.remove('hidden');
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => el.classList.add('hidden'), Math.max(3600, text.length * 68));
+}
+
+function speakTelugu(speaker, text, force = false) {
+  showSubtitle(speaker, text);
+  if (soundMuted) return;
+  unlockAudio();
+  const now = Date.now();
+  if (!force && now - lastSpeakTime < 2200) return;
+  lastSpeakTime = now;
+  // Gentle voice cue beep (always audible even if device lacks Telugu TTS voice pack)
+  playTone(520, 0.07, 'sine', 0.045, 700);
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const teVoice = voices.find(v => /te[-_]?IN|telugu/i.test(v.lang + ' ' + v.name));
+      const inVoice = voices.find(v => /[-_]IN/i.test(v.lang));
+      if (teVoice) { u.voice = teVoice; u.lang = teVoice.lang; }
+      else if (inVoice) { u.voice = inVoice; u.lang = 'te-IN'; }
+      else { u.lang = 'te-IN'; }
+      u.rate = 0.96; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+
+// =========================================================================
+// 4. WORLD DATA, STATE & PERSISTENCE
+// =========================================================================
+const WORLD_W = 2400;
+const WORLD_H = 1580;
+
+const STORAGE_KEY = 'dream_world_25d_save_v1';
+const DRESS_LOCK_MS = 48 * 3600 * 1000;
+const HAIR_LOCK_MS = 72 * 3600 * 1000;
+
+const DEFAULT_STATE = () => ({
+  loggedIn: false,
+  coins: 500,
+  dayMode: 'day',       // 'day' | 'evening' | 'night'
+  autoSky: true,
+  hasMovieTicket: false,
+  hasZooTicket: false,
+  movieSeat: -1,
+  landPerm: 'invite',   // 'invite' | 'visit'
+  adminUnlocked: false,
+  inviteCode: 'DREAM2026',
+  player: {
+    name: 'Admin',
+    age: 22,
+    pin: '1234',
+    gender: 'M',
+    avatarIdx: 1,
+    tagColor: '#4ea8de',
+    accessory: 'crown',
+    houseStyle: 'house1',
+    houseName: 'Admin విల్లా',
+    vehicleId: 'car1',
+    petIdx: 0,
+    petName: 'బడ్డీ',
+    petFollow: false,
+    dressLockUntil: 0,
+    hairLockUntil: 0,
+    x: 245, y: 690,
+    driving: false,
+    vehicleParked: true,
+    chatting: false,
+  },
+  workerName: 'వెంకట్',
+  extraPlots: 0,
+  crops: [
+    { id: 0, name: 'వరి', emoji: '🌾', stage: 2, plantedAt: Date.now() - 20000 },
+    { id: 1, name: 'మామిడి', emoji: '🥭', stage: 1, plantedAt: Date.now() - 10000 },
+    { id: 2, name: 'సన్‌ఫ్లవర్', emoji: '🌻', stage: 2, plantedAt: Date.now() - 25000 },
+    { id: 3, name: 'కూరగాయలు', emoji: '🥕', stage: 0, plantedAt: 0 },
+  ],
+  gardenFlowers: ['🌹', '🌼', '🌷'],
+  tvOn: false,
+  tvChannel: 'వారణాసి ట్రైలర్ 🎬',
+  chatMessages: [
+    { from: 'ప్రభాస్', text: 'హే Admin! ఈరోజు వారణాసి సినిమా చూద్దామా? లేక బీచ్‌కి వెళ్దామా?', me: false },
+    { from: 'శ్రీకాంత్', text: 'నైబర్ నెట్‌వర్క్ ఆన్‌లో ఉంది! నేను కారు రెడీ చేస్తున్నా 🚙', me: false },
+  ],
+});
+
+let S = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_STATE();
+    const parsed = JSON.parse(raw);
+    const def = DEFAULT_STATE();
+    return {
+      ...def, ...parsed,
+      player: { ...def.player, ...(parsed.player || {}) },
+    };
+  } catch (e) { return DEFAULT_STATE(); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+// World landmarks & zones (Left-side Spawn Plaza, NO Temple, Distant Beach)
+const ZONES = {
+  lobby:   { x: 245, y: 690, w: 280, h: 210, label: 'వెల్‌కమ్ లాబీ (జపాన్ గార్డెన్)' },
+  theater: { x: 1090, y: 470, w: 280, h: 210, label: 'డ్రీమ్ సినిమాస్ — వారణాసి' },
+  wheel:   { x: 1620, y: 480, w: 250, h: 240, label: 'జెయింట్ వీల్' },
+  zoo:     { x: 1960, y: 690, w: 300, h: 240, label: 'జూ పార్క్' },
+  farm:    { x: 1080, y: 1080, w: 300, h: 220, label: 'నది పక్కన పంట పొలాలు' },
+  forest:  { x: 1640, y: 1080, w: 360, h: 280, label: 'వన్యప్రాణుల అడవి' },
+  beach:   { x: 2100, y: 1320, w: 420, h: 300, label: 'దూరంగా బీచ్ & సముద్రం' },
+};
+
+// Residential Plots (with gates, name boards, garages inside, backyard garden & 1 pet each)
+function getPlots() {
+  const plots = [
+    {
+      id: 'p_admin', owner: 'me', ownerLabel: S.player.name,
+      houseName: S.player.houseName || `${S.player.name} విల్లా`,
+      houseStyle: S.player.houseStyle || 'house1',
+      vehicleId: S.player.vehicleId || 'car1',
+      petIdx: S.player.petIdx ?? 0,
+      petName: S.player.petName || 'బడ్డీ',
+      x: 560, y: 740, w: 230, h: 190,
+      gateX: 560, gateY: 830,
+      garageX: 625, garageY: 790,
+      petHomeX: 515, petHomeY: 710,
+      perm: S.landPerm,
+    },
+    {
+      id: 'p_prabhas', owner: 'prabhas', ownerLabel: 'ప్రభాస్',
+      houseName: 'ప్రభాస్ నివాస్',
+      houseStyle: 'house3',
+      vehicleId: 'car2',
+      petIdx: 1,
+      petName: 'రాకీ',
+      x: 560, y: 1070, w: 230, h: 190,
+      gateX: 560, gateY: 980,
+      garageX: 625, garageY: 1110,
+      petHomeX: 515, petHomeY: 1045,
+      perm: 'visit',
+    },
+    {
+      id: 'p_srikanth', owner: 'srikanth', ownerLabel: 'శ్రీకాంత్',
+      houseName: 'శ్రీకాంత్ హోమ్',
+      houseStyle: 'house2',
+      vehicleId: 'car3',
+      petIdx: 2,
+      petName: 'స్నో',
+      x: 840, y: 740, w: 230, h: 190,
+      gateX: 840, gateY: 830,
+      garageX: 905, garageY: 790,
+      petHomeX: 795, petHomeY: 710,
+      perm: 'visit',
+    },
+  ];
+  for (let i = 0; i < 2 + S.extraPlots; i++) {
+    plots.push({
+      id: 'empty_' + i, owner: 'empty', ownerLabel: 'ఖాళీ ప్లాట్',
+      houseName: `కొత్త ప్లాట్ #${i + 1}`,
+      x: 1360 + (i % 2) * 230,
+      y: 760 + Math.floor(i / 2) * 200,
+      w: 200, h: 165,
+      gateX: 1360 + (i % 2) * 230, gateY: 835 + Math.floor(i / 2) * 200,
+    });
+  }
+  return plots;
+}
+
+// 4 Separate Zoo Enclosures
+const ZOO_ZONES = [
+  { id: 'lion',     name: 'సింహం జోన్',   emoji: '🦁', sound: 'lion',    x: 1855, y: 650, msg: 'సింహం గర్జించింది! గ్ర్‌ర్‌ర్‌ర్!' },
+  { id: 'elephant', name: 'ఏనుగు జోన్',   emoji: '🐘', sound: 'elephant',x: 2065, y: 650, msg: 'ఏనుగు ఘీంకరించి నీళ్లు చిమ్మింది!' },
+  { id: 'deer',     name: 'జింకల జోన్',   emoji: '🦌', sound: 'deer',    x: 1855, y: 800, msg: 'జింకలు గంతులేసి మిమ్మల్ని చూస్తున్నాయి!' },
+  { id: 'peacock',  name: 'నెమళ్ల జోన్',  emoji: '🦚', sound: 'peacock', x: 2065, y: 800, msg: 'నెమళ్లు పింఛం విప్పి నాట్యం చేస్తున్నాయి!' },
+];
+
+// Department Bots (All Speak Telugu!)
+const DEPT_BOTS = [
+  { id: 'maya',   name: 'మాయా (రూల్స్ బాట్)', uniform: '#ec4899', x: 185, y: 630, emoji: '👋', role: 'lobby',
+    line: 'స్వాగతం! ఇది డ్రీమ్ వరల్డ్. ఇతరుల ఇళ్లు చూడొచ్చు కానీ మార్చకూడదు. ఒక్కొక్కరికి 1 పెట్ మాత్రమే! సినిమా కోసం టికెట్ తీసుకోండి.' },
+  { id: 'kiran',  name: 'కిరణ్ (టికెట్ బాట్)', uniform: '#d97706', x: 1005, y: 555, emoji: '🎟️', role: 'theater',
+    line: 'వారణాసి సినిమా టికెట్ తీసుకున్నారా? టికెట్ తీసుకుంటేనే హాల్ లోపలికి అనుమతి!' },
+  { id: 'raju',   name: 'రాజు (వీల్ బాట్)', uniform: '#2563eb', x: 1520, y: 560, emoji: '🎡', role: 'wheel',
+    line: 'నమస్కారం! జెయింట్ వీల్ ఎక్కాలనుకుంటున్నారా? దిగాలనుకుంటున్నారా?' },
+  { id: 'ramesh', name: 'రమేష్ (జూ బాట్)', uniform: '#16a34a', x: 1815, y: 720, emoji: '🐾', role: 'zoo',
+    line: 'జూ పార్క్ చూడాలనుకుంటున్నారా? సింహం, ఏనుగు, జింకలు, నెమళ్లు వేర్వేరుగా ఉన్నాయి!' },
+  { id: 'suresh', name: 'సురేష్ (బిల్డర్ బాట్)', uniform: '#ea580c', x: 1290, y: 825, emoji: '👷', role: 'builder',
+    line: 'కొత్త ప్లాట్‌లో ఇల్లు కట్టుకోవాలా? మీకు నచ్చిన విల్లా డిజైన్ చెప్పండి, నేను కట్టిస్తాను!' },
+  { id: 'venkat', name: 'వెంకట్ (ఫార్మ్ బాట్)', uniform: '#65a30d', x: 1015, y: 1125, emoji: '🌾', role: 'farm',
+    line: 'తాజా వరి, మామిడి పండ్లు, కూరగాయలు ఇక్కడ అమ్మబడును! పొలం పని చేస్తే కాయిన్స్ వస్తాయి!' },
+];
+
+// Two Admin-Controlled Friend Bots (Prabhas & Srikanth — NO Ravi/Anu/Sai!)
+const COMPANIONS = [
+  { id: 'prabhas',  name: 'ప్రభాస్',   avatarIdx: 7, tagColor: '#2563eb', x: 610, y: 955, tx: 610, ty: 955, task: 'home',   speech: '', speechUntil: 0, inRide: false },
+  { id: 'srikanth', name: 'శ్రీకాంత్', avatarIdx: 6, tagColor: '#e11d48', x: 890, y: 865, tx: 890, ty: 865, task: 'home',   speech: '', speechUntil: 0, inRide: false },
+];
+
+// Zoned Tree Placement (Japanese Garden, Mango Orchard, Coconut Beach, Mixed Forest!)
+const WORLD_TREES = (() => {
+  const list = [];
+  // Japanese Style Trees around Left Welcome Lobby (trees_japan: 0 sakura, 1 maple, 2 bamboo, 3 bonsai)
+  [[105,595,0],[150,555,1],[345,565,0],[380,625,2],[115,755,2],[150,825,3],[345,785,1],[95,665,3],[255,540,0],[410,725,0]]
+    .forEach(([x,y,i]) => list.push({ set: 'japan', i, x, y, sc: 0.85 + Math.random()*0.2 }));
+  // Mango Orchard beside residential & farms (trees_indian[5])
+  [[440,1040],[490,1150],[820,1080],[915,1120],[965,1225],[1045,1265],[1180,1260],[1260,1215],[435,1230]]
+    .forEach(([x,y]) => list.push({ set: 'indian', i: 5, x, y, sc: 0.9 + Math.random()*0.18 }));
+  // Coconut / టెంకాయ చెట్లు along Coastal Road & Distant Beach (trees_indian[2])
+  [[1780,1240],[1860,1290],[1940,1210],[2010,1255],[2120,1180],[2210,1215],[2280,1290],[1910,1380],[1995,1425],[2150,1455],[1845,1465]]
+    .forEach(([x,y]) => list.push({ set: 'indian', i: 2, x, y, sc: 0.95 + Math.random()*0.22 }));
+  // Mixed Wildlife Forest — ALL tree types together!
+  const mix = [
+    ['indian',0,1520,970], ['indian',1,1610,945], ['indian',4,1725,955], ['japan',0,1815,990],
+    ['indian',5,1510,1075],['japan',1,1585,1135], ['indian',0,1695,1095],['japan',2,1795,1085],
+    ['indian',3,1485,1190],['indian',1,1610,1225], ['indian',2,1730,1210],['japan',3,1825,1175],
+    ['indian',4,1555,1295],['indian',0,1665,1295], ['japan',0,1755,1285],
+  ];
+  mix.forEach(([set,i,x,y]) => list.push({ set, i, x, y, sc: 0.85 + Math.random()*0.25 }));
+  return list;
+})();
+
+// Ambient Particles: drifting clouds, sakura petals, butterflies, forest deer
+const CLOUDS = Array.from({ length: 8 }, (_, i) => ({
+  x: (i * 340) % 2400, y: 24 + (i % 3) * 28, w: 95 + (i % 3) * 38, spd: 12 + (i % 4) * 5,
+}));
+const BIRDS = Array.from({ length: 5 }, (_, i) => ({
+  x: i * 420, y: 65 + (i % 3) * 22, spd: 32 + i * 7, phase: i * 1.4,
+}));
+const PETALS = Array.from({ length: 24 }, () => ({
+  x: 70 + Math.random() * 380, y: 490 + Math.random() * 350, spd: 18 + Math.random() * 14, drift: Math.random() * 6.28,
+}));
+const FOREST_DEER = [
+  { x: 1620, y: 1030, phase: 0 }, { x: 1710, y: 1160, phase: 2.1 }, { x: 1560, y: 1185, phase: 4.0 },
+];
+const STARS = Array.from({ length: 70 }, () => ({
+  x: Math.random(), y: Math.random() * 0.9, s: 1 + Math.random() * 1.8, tw: Math.random() * 6.28,
+}));
+
+// Live Pet Positions (Strict: each pet stays in owner's backyard!)
+const petPos = {
+  me:       { x: 515, y: 710 },
+  prabhas:  { x: 515, y: 1045 },
+  srikanth: { x: 795, y: 710 },
+};
+
+// Player Runtime Control
+let cam = { x: 300, y: 690, zoom: 1.05, tx: 300, ty: 690, tzoom: 1.05 };
+let playerTarget = null; // {x, y}
+let walkPhase = 0;
+let joyVec = { x: 0, y: 0 };
+let joyVisible = false;
+let wheelAngle = 0;
+let activeContext = null;
+let nearBotId = null;
+let lastZooReact = { id: null, t: 0, emoji: '' };
+let keys = {};
+let animT = 0;
+
+// =========================================================================
+// 5. STEP-BY-STEP MOBILE WIZARD (Steps 1 → 6, Zero Cut-Off!)
+// =========================================================================
+let wizStep = 1;
+const wizDraft = { ...S.player };
+
+function drawMiniAvatarCanvas(canvas, avIdx, acc = 'none', anim = false, t = 0) {
+  const cx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  cx.clearRect(0, 0, w, h);
+  // Shadow
+  cx.fillStyle = 'rgba(0,0,0,0.12)';
+  cx.beginPath(); cx.ellipse(w / 2, h - 8, w * 0.24, 5, 0, 0, Math.PI * 2); cx.fill();
+  const bob = anim ? Math.abs(Math.sin(t * 7)) * 6 : 0;
+  const tilt = anim ? Math.sin(t * 7) * 0.08 : 0;
+  cx.save();
+  cx.translate(w / 2, h - 10 - bob);
+  cx.rotate(tilt);
+  const spr = sprites.avatars[avIdx];
+  if (spr) {
+    const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+    const sc = Math.min((w * 0.88) / sw, (h * 0.78) / sh);
+    const dw = sw * sc, dh = sh * sc;
+    cx.drawImage(spr, -dw / 2, -dh, dw, dh);
+  } else {
+    // Neat fallback chibi
+    cx.fillStyle = '#4ea8de'; cx.fillRect(-13, -38, 26, 26);
+    cx.fillStyle = '#f8d2b8'; cx.beginPath(); cx.arc(0, -52, 16, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#2c2420'; cx.beginPath(); cx.arc(0, -57, 16, Math.PI, 0); cx.fill();
+    cx.fillStyle = '#111'; cx.fillRect(-6, -53, 3, 4); cx.fillRect(3, -53, 3, 4);
+  }
+  const accItem = ACCESSORY_LIST.find(a => a.id === acc);
+  if (accItem && accItem.id !== 'none') {
+    cx.font = `${Math.round(h * 0.2)}px serif`;
+    cx.textAlign = 'center';
+    cx.fillText(accItem.icon, 0, -h * 0.72);
+  }
+  cx.restore();
+}
+
+function drawMiniSprite(canvas, spr, fallbackEmoji) {
+  const cx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  cx.clearRect(0, 0, w, h);
+  if (spr) {
+    const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+    const sc = Math.min((w * 0.94) / sw, (h * 0.94) / sh);
+    cx.drawImage(spr, (w - sw * sc) / 2, (h - sh * sc) / 2, sw * sc, sh * sc);
+  } else {
+    cx.font = `${Math.round(Math.min(w, h) * 0.56)}px serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(fallbackEmoji, w / 2, h / 2);
+  }
+}
+
+let wizAnimRaf = null;
+let wizWalkOn = false;
+
+function renderWizardStep() {
+  const body = document.getElementById('wizBody');
+  const badge = document.getElementById('wizStepBadge');
+  const bar = document.getElementById('wizProgBar');
+  const backBtn = document.getElementById('wizBackBtn');
+  const nextBtn = document.getElementById('wizNextBtn');
+
+  badge.textContent = `స్టెప్ ${wizStep} / 6`;
+  bar.style.width = `${(wizStep / 6) * 100}%`;
+  backBtn.style.visibility = wizStep === 1 ? 'hidden' : 'visible';
+  nextBtn.textContent = wizStep === 6 ? '🌍 వరల్డ్‌లోకి వెళ్లు' : 'తర్వాత ➡️';
+
+  if (wizStep === 1) {
+    body.innerHTML = `
+      <h3 class="wiz-step-title">1. అకౌంట్ & లాగిన్ వివరాలు</h3>
+      <p class="wiz-step-sub">మీ పేరు మీ బొమ్మ తల మీద కనిపిస్తుంది. ప్రైవేట్ ఇన్వైట్ కోడ్: <b>DREAM2026</b></p>
+      <div class="field">
+        <label>మీ పేరు (Character Name)</label>
+        <input id="wName" maxlength="16" placeholder="ఉదా: Admin" value="${escapeHtml(wizDraft.name)}" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>వయసు (Age)</label>
+          <input id="wAge" type="number" min="10" max="99" value="${wizDraft.age}" />
+        </div>
+        <div class="field">
+          <label>4-డిజిట్ PIN</label>
+          <input id="wPin" type="password" inputmode="numeric" maxlength="4" value="${escapeHtml(wizDraft.pin)}" />
+        </div>
+      </div>
+      <div class="field">
+        <label>ఇన్వైట్ కోడ్ (ప్రైవేట్ ఎంట్రీ)</label>
+        <input id="wCode" placeholder="DREAM2026" value="${escapeHtml(S.inviteCode)}" />
+      </div>
+      <div class="info-banner">
+        💡 <b>ముఖ్యమైన గమనిక:</b> వరల్డ్‌లో కేవలం ముగ్గురు మాత్రమే ఉంటారు — <b>మీరు (Admin)</b>, <b>ప్రభాస్</b>, మరియు <b>శ్రీకాంత్</b>. వాళ్లిద్దరినీ మీరు అడ్మిన్ ప్యానెల్ నుండి కంట్రోల్ చేయవచ్చు!
+      </div>
+    `;
+  } else if (wizStep === 2) {
+    const filtered = AVATAR_CATALOG.filter(a => a.gender === wizDraft.gender);
+    if (!filtered.some(a => a.idx === wizDraft.avatarIdx)) wizDraft.avatarIdx = filtered[0].idx;
+    body.innerHTML = `
+      <h3 class="wiz-step-title">2. మీ క్యూట్ చిబి అవతార్ ఎంచుకోండి</h3>
+      <p class="wiz-step-sub">దేశీ (పంచె, కుర్తా, లంగావోణీ, చీర, లెహంగా) & మోడ్రన్ ఇండియన్ PNG అవతార్లు.</p>
+      <div class="preview-stage">
+        <canvas id="wizLiveAv" width="120" height="130"></canvas>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:0.86rem;" id="wizAvTitle">${AVATAR_CATALOG.find(x => x.idx === wizDraft.avatarIdx)?.name || ''}</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin:3px 0 8px;">నడిచే యానిమేషన్ చెక్ చేయండి:</div>
+          <button type="button" class="btn btn-blue btn-sm" id="wizWalkBtn">${wizWalkOn ? '⏹️ ఆపు' : '🚶 టెస్ట్ వాక్'}</button>
+        </div>
+      </div>
+      <div class="seg-tabs">
+        <div class="seg-tab ${wizDraft.gender === 'M' ? 'active' : ''}" data-gen="M">👦 మేల్ (9 స్టైల్స్)</div>
+        <div class="seg-tab ${wizDraft.gender === 'F' ? 'active' : ''}" data-gen="F">👧 ఫీమేల్ (9 స్టైల్స్)</div>
+      </div>
+      <div class="pick-grid">
+        ${filtered.map(a => `
+          <div class="pick-card tall ${wizDraft.avatarIdx === a.idx ? 'selected' : ''}" data-av="${a.idx}">
+            <canvas width="110" height="120" data-mini-av="${a.idx}"></canvas>
+            <div class="pick-label">${a.name}</div>
+          </div>`).join('')}
+      </div>
+    `;
+    body.querySelectorAll('[data-gen]').forEach(el => el.onclick = () => {
+      playSFX('click');
+      wizDraft.gender = el.dataset.gen;
+      renderWizardStep();
+    });
+    body.querySelectorAll('[data-av]').forEach(el => el.onclick = () => {
+      playSFX('click');
+      wizDraft.avatarIdx = parseInt(el.dataset.av, 10);
+      renderWizardStep();
+    });
+    body.querySelectorAll('[data-mini-av]').forEach(c => {
+      drawMiniAvatarCanvas(c, parseInt(c.dataset.miniAv, 10), 'none', false);
+    });
+    const wb = document.getElementById('wizWalkBtn');
+    wb.onclick = () => { wizWalkOn = !wizWalkOn; wb.textContent = wizWalkOn ? '⏹️ ఆపు' : '🚶 టెస్ట్ వాక్'; };
+    startWizLivePreview();
+  } else if (wizStep === 3) {
+    body.innerHTML = `
+      <h3 class="wiz-step-title">3. యాక్సెసరీస్ & పేరు రంగు</h3>
+      <p class="wiz-step-sub">మీ తల మీద కనిపించే పేరు బ్యాడ్జ్ రంగు మరియు చిన్న స్టిక్కర్ ఎంచుకోండి.</p>
+      <div class="preview-stage">
+        <canvas id="wizLiveAv" width="120" height="130"></canvas>
+        <div style="flex:1;">
+          <span style="display:inline-block;padding:4px 12px;border-radius:999px;color:#fff;font-weight:800;font-size:0.84rem;background:${wizDraft.tagColor};">${escapeHtml(wizDraft.name || 'Admin')}</span>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">లాక్ నియమం: డ్రెస్/అవతార్ <b>48 గంటల</b> తర్వాత, హెయిర్ <b>72 గంటల</b> తర్వాత మార్చుకోవచ్చు.</div>
+        </div>
+      </div>
+      <div class="field"><label>పేరు బ్యాడ్జ్ రంగు</label>
+        <div class="swatch-row">
+          ${TAG_COLORS.map(c => `<div class="swatch ${wizDraft.tagColor === c ? 'selected' : ''}" data-tc="${c}" style="background:${c}"></div>`).join('')}
+        </div>
+      </div>
+      <div class="field"><label>చిన్న డెకరేషన్ స్టిక్కర్</label>
+        <div class="chip-row">
+          ${ACCESSORY_LIST.map(a => `<div class="chip ${wizDraft.accessory === a.id ? 'selected' : ''}" data-acc="${a.id}">${a.icon} ${a.name}</div>`).join('')}
+        </div>
+      </div>
+      <div class="warn-banner">🔒 మీరు వరల్డ్‌లోకి వెళ్లగానే ఈ స్టైల్ లాక్ అవుతుంది. (Admin ప్యానెల్ నుండి ఎప్పుడైనా అన్‌లాక్ చేయవచ్చు.)</div>
+    `;
+    body.querySelectorAll('[data-tc]').forEach(el => el.onclick = () => { playSFX('click'); wizDraft.tagColor = el.dataset.tc; renderWizardStep(); });
+    body.querySelectorAll('[data-acc]').forEach(el => el.onclick = () => { playSFX('click'); wizDraft.accessory = el.dataset.acc; renderWizardStep(); });
+    startWizLivePreview();
+  } else if (wizStep === 4) {
+    body.innerHTML = `
+      <h3 class="wiz-step-title">4. మీ విల్లా ఇల్లు & వాహనం</h3>
+      <p class="wiz-step-sub">ప్రతి ఇంటికి గేటు, నేమ్ బోర్డ్ & కాంపౌండ్ లోపలే కార్ పార్కింగ్ ఉంటుంది.</p>
+      <div class="field">
+        <label>ఇంటి నేమ్ బోర్డ్ పేరు</label>
+        <input id="wHouseName" maxlength="20" value="${escapeHtml(wizDraft.houseName || (wizDraft.name + ' విల్లా'))}" />
+      </div>
+      <div class="field"><label>ఇంటి డిజైన్ (మీరు ఎంచుకున్న 4 విల్లాలు)</label>
+        <div class="pick-grid cols-2">
+          ${HOUSE_LIST.map(h => `
+            <div class="pick-card tall ${wizDraft.houseStyle === h.id ? 'selected' : ''}" data-hs="${h.id}">
+              <canvas width="140" height="105" data-mini-house="${h.id}"></canvas>
+              <div class="pick-label">${h.name}</div>
+              <div class="pick-sub">${h.desc}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="field"><label>మీ రియలిస్టిక్ వాహనం (SUV: 4 సీట్లు, బైక్: 2 సీట్లు)</label>
+        <div class="pick-grid">
+          ${VEHICLE_LIST.map(v => `
+            <div class="pick-card ${wizDraft.vehicleId === v.id ? 'selected' : ''}" data-veh="${v.id}">
+              <canvas width="105" height="72" data-mini-veh="${v.id}"></canvas>
+              <div class="pick-label">${v.name}</div>
+              <div class="pick-sub">${v.seats} సీట్లు</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('wHouseName').oninput = e => { wizDraft.houseName = e.target.value; };
+    body.querySelectorAll('[data-hs]').forEach(el => el.onclick = () => { playSFX('click'); wizDraft.houseStyle = el.dataset.hs; renderWizardStep(); });
+    body.querySelectorAll('[data-veh]').forEach(el => el.onclick = () => { playSFX('click'); wizDraft.vehicleId = el.dataset.veh; renderWizardStep(); });
+    body.querySelectorAll('[data-mini-house]').forEach(c => drawMiniSprite(c, sprites.houses[c.dataset.miniHouse], '🏠'));
+    body.querySelectorAll('[data-mini-veh]').forEach(c => drawMiniSprite(c, getVehicleSprite(c.dataset.miniVeh), c.dataset.miniVeh.startsWith('bike') ? '🏍️' : '🚙'));
+  } else if (wizStep === 5) {
+    body.innerHTML = `
+      <h3 class="wiz-step-title">5. ఒక్క పెట్ ఎంచుకోండి (1 Pet Limit)</h3>
+      <p class="wiz-step-sub">ప్రతి ఒక్కరి దగ్గర కేవలం <b>ఒక్క పెట్ మాత్రమే</b> ఉంటుంది. మీ పెట్ ఇంట్లోనే ఉంటుంది—మీరు "Follow Me" ఆన్ చేస్తేనే మీ వెంట వస్తుంది.</p>
+      <div class="pick-grid">
+        ${PET_LIST.map(p => `
+          <div class="pick-card ${wizDraft.petIdx === p.idx ? 'selected' : ''}" data-pet="${p.idx}">
+            <canvas width="100" height="80" data-mini-pet="${p.idx}"></canvas>
+            <div class="pick-label">${p.name}</div>
+          </div>`).join('')}
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>మీ పెట్ పేరు</label>
+        <input id="wPetName" maxlength="14" value="${escapeHtml(wizDraft.petName)}" />
+      </div>
+      <div class="info-banner">🛡️ <b>స్ట్రిక్ట్ రూల్:</b> ప్రభాస్ లేదా శ్రీకాంత్ పెట్స్ వాళ్ల ఇంటి వెనకే ఉంటాయి—మీ వెంట అస్సలు రావు!</div>
+    `;
+    document.getElementById('wPetName').oninput = e => { wizDraft.petName = e.target.value; };
+    body.querySelectorAll('[data-pet]').forEach(el => el.onclick = () => {
+      const idx = parseInt(el.dataset.pet, 10);
+      wizDraft.petIdx = idx;
+      playSFX(PET_LIST[idx].sound);
+      renderWizardStep();
+    });
+    body.querySelectorAll('[data-mini-pet]').forEach(c => drawMiniSprite(c, sprites.pets[parseInt(c.dataset.miniPet, 10)], '🐾'));
+  } else if (wizStep === 6) {
+    const hObj = HOUSE_LIST.find(x => x.id === wizDraft.houseStyle);
+    const vObj = VEHICLE_LIST.find(x => x.id === wizDraft.vehicleId);
+    const pObj = PET_LIST.find(x => x.idx === wizDraft.petIdx);
+    const loadedCount = Object.values(assetStatus).filter(v => v === 'ok').length;
+    body.innerHTML = `
+      <h3 class="wiz-step-title">6. అంతా రెడీ! డ్రీమ్ వరల్డ్‌లోకి రండి 🎉</h3>
+      <p class="wiz-step-sub">మీరు ఎడమవైపు ఉన్న <b>జపాన్ గార్డెన్ లాబీ</b>లో స్పాన్ అవుతారు. మాయా బాట్ తెలుగులో స్వాగతం పలుకుతుంది!</p>
+      <div class="sum-grid">
+        <div class="sum-box"><canvas id="sAv" width="56" height="56"></canvas><div><div class="t">అవతార్</div><div class="v">${escapeHtml(wizDraft.name)}</div></div></div>
+        <div class="sum-box"><canvas id="sHouse" width="56" height="56"></canvas><div><div class="t">ఇల్లు</div><div class="v">${escapeHtml(wizDraft.houseName || hObj.name)}</div></div></div>
+        <div class="sum-box"><canvas id="sVeh" width="56" height="56"></canvas><div><div class="t">వాహనం</div><div class="v">${vObj.name} (${vObj.seats} సీట్లు)</div></div></div>
+        <div class="sum-box"><canvas id="sPet" width="56" height="56"></canvas><div><div class="t">1 పెట్</div><div class="v">${escapeHtml(wizDraft.petName)} (${pObj.name})</div></div></div>
+      </div>
+      <div class="info-banner">
+        🖼️ లోడ్ అయిన PNG చిత్రాలు: <b>${loadedCount} / ${ASSET_FILES.length}</b><br>
+        ${loadedCount < ASSET_FILES.length
+          ? 'కొన్ని PNG ఫైల్స్ ఇంకా దొరకలేదు. లోపల <b>👑 అడ్మిన్ → ఫైల్ స్టేటస్</b> లో చూసి ఏ పేరు మార్చాలో చెక్ చేయొచ్చు లేదా అక్కడే నేరుగా అప్‌లోడ్ చేయొచ్చు!'
+          : 'అద్భుతం! మీ మొత్తం 17 PNG చిత్రాలు విజయవంతంగా లోడ్ అయ్యాయి!'}
+      </div>
+    `;
+    drawMiniAvatarCanvas(document.getElementById('sAv'), wizDraft.avatarIdx, wizDraft.accessory, false);
+    drawMiniSprite(document.getElementById('sHouse'), sprites.houses[wizDraft.houseStyle], '🏠');
+    drawMiniSprite(document.getElementById('sVeh'), getVehicleSprite(wizDraft.vehicleId), '🚗');
+    drawMiniSprite(document.getElementById('sPet'), sprites.pets[wizDraft.petIdx], '🐾');
+  }
+}
+
+function startWizLivePreview() {
+  if (wizAnimRaf) cancelAnimationFrame(wizAnimRaf);
+  const loop = () => {
+    const c = document.getElementById('wizLiveAv');
+    if (!c || (wizStep !== 2 && wizStep !== 3)) return;
+    drawMiniAvatarCanvas(c, wizDraft.avatarIdx, wizStep === 3 ? wizDraft.accessory : 'none', wizWalkOn, performance.now() / 1000);
+    wizAnimRaf = requestAnimationFrame(loop);
+  };
+  wizAnimRaf = requestAnimationFrame(loop);
+}
+
+document.getElementById('wizSoundBtn').onclick = () => {
+  unlockAudio();
+  playSFX('coin');
+  speakTelugu('మాయా', 'డ్రీమ్ వరల్డ్‌కు స్వాగతం!', true);
+};
+document.getElementById('wizBackBtn').onclick = () => {
+  if (wizStep > 1) { playSFX('click'); wizStep--; renderWizardStep(); }
+};
+document.getElementById('wizNextBtn').onclick = () => {
+  unlockAudio();
+  if (wizStep === 1) {
+    const nm = document.getElementById('wName').value.trim();
+    const ag = parseInt(document.getElementById('wAge').value, 10) || 20;
+    const pn = document.getElementById('wPin').value.trim();
+    const cd = document.getElementById('wCode').value.trim().toUpperCase();
+    if (!nm) { showSubtitle('', 'దయచేసి మీ పేరు రాయండి!'); return; }
+    if (cd && cd !== S.inviteCode.toUpperCase()) { showSubtitle('', 'ఇన్వైట్ కోడ్ తప్పు! (DREAM2026 వాడండి)'); return; }
+    wizDraft.name = nm;
+    wizDraft.age = Math.max(10, Math.min(99, ag));
+    wizDraft.pin = pn || '1234';
+    if (!wizDraft.houseName || wizDraft.houseName === 'Admin విల్లా') wizDraft.houseName = `${nm} విల్లా`;
+  }
+  if (wizStep < 6) {
+    playSFX('click');
+    wizStep++;
+    renderWizardStep();
+  } else {
+    enterWorld();
+  }
+};
+
+function enterWorld() {
+  const now = Date.now();
+  S.player = {
+    ...S.player,
+    ...wizDraft,
+    x: ZONES.lobby.x,
+    y: ZONES.lobby.y,
+    driving: false,
+    vehicleParked: true,
+    petFollow: false,
+    dressLockUntil: S.player.dressLockUntil > now ? S.player.dressLockUntil : now + DRESS_LOCK_MS,
+    hairLockUntil: S.player.hairLockUntil > now ? S.player.hairLockUntil : now + HAIR_LOCK_MS,
+  };
+  S.loggedIn = true;
+  saveState();
+  petPos.me = { x: 515, y: 710 };
+  document.getElementById('wizardOverlay').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('sideControls').classList.remove('hidden');
+  updateHudPills();
+  centerCameraOn(S.player.x, S.player.y, isPortrait() ? 0.92 : 1.05);
+  playSFX('ticket');
+  setTimeout(() => {
+    speakTelugu('మాయా (రూల్స్ బాట్)', `స్వాగతం ${S.player.name}! ఇది జపాన్ గార్డెన్ లాబీ. మీ పెట్ ఇంట్లోనే ఉంటుంది, Follow Me నొక్కితేనే వెంట వస్తుంది. సినిమా కోసం టికెట్ తీసుకోండి!`, true);
+  }, 450);
+}
+
+// =========================================================================
+// 6. CANVAS RENDERING (2.5D SIMULATION WORLD, SKY, CLOUDS, PNG SPRITES)
+// =========================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let viewW = window.innerWidth, viewH = window.innerHeight;
+function isPortrait() { return viewH > viewW; }
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  viewW = window.innerWidth;
+  viewH = window.innerHeight;
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function centerCameraOn(wx, wy, z) {
+  cam.tx = wx; cam.ty = wy;
+  if (z !== undefined) cam.tzoom = Math.max(0.55, Math.min(1.85, z));
+}
+
+function screenToWorld(sx, sy) {
+  const skyH = viewH * 0.21;
+  return {
+    x: (sx - viewW / 2) / cam.zoom + cam.x,
+    y: (sy - (skyH + (viewH - skyH) / 2)) / cam.zoom + cam.y,
+  };
+}
+
+function drawSkyBand(skyH, t) {
+  let grad;
+  if (S.dayMode === 'day') {
+    grad = ctx.createLinearGradient(0, 0, 0, skyH);
+    grad.addColorStop(0, '#4fa9e8');
+    grad.addColorStop(0.62, '#9ad7f7');
+    grad.addColorStop(1, '#dff5ff');
+  } else if (S.dayMode === 'evening') {
+    grad = ctx.createLinearGradient(0, 0, 0, skyH);
+    grad.addColorStop(0, '#3a2e63');
+    grad.addColorStop(0.5, '#e87a64');
+    grad.addColorStop(1, '#ffd093');
+  } else {
+    grad = ctx.createLinearGradient(0, 0, 0, skyH);
+    grad.addColorStop(0, '#0a122a');
+    grad.addColorStop(0.65, '#192a56');
+    grad.addColorStop(1, '#31497a');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, viewW, skyH + 14);
+
+  // Stars at night
+  if (S.dayMode === 'night') {
+    for (const st of STARS) {
+      const a = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + st.tw));
+      ctx.fillStyle = `rgba(255,250,210,${a})`;
+      ctx.beginPath();
+      ctx.arc(st.x * viewW, st.y * skyH * 0.85, st.s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Crescent moon
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath(); ctx.arc(viewW * 0.82, skyH * 0.34, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#121d42';
+    ctx.beginPath(); ctx.arc(viewW * 0.82 + 9, skyH * 0.34 - 4, 19, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Glowing sun
+    const sx = S.dayMode === 'evening' ? viewW * 0.78 : viewW * 0.22;
+    const sy = S.dayMode === 'evening' ? skyH * 0.68 : skyH * 0.34;
+    const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 52);
+    sg.addColorStop(0, S.dayMode === 'evening' ? '#fff2b2' : '#fffbe0');
+    sg.addColorStop(0.45, S.dayMode === 'evening' ? 'rgba(255,170,90,0.65)' : 'rgba(255,235,130,0.55)');
+    sg.addColorStop(1, 'rgba(255,235,130,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sx, sy, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff6b0';
+    ctx.beginPath(); ctx.arc(sx, sy, 18, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Drifting Fluffy Clouds
+  const cloudColor = S.dayMode === 'night' ? 'rgba(130,155,205,0.28)' : S.dayMode === 'evening' ? 'rgba(255,212,188,0.72)' : 'rgba(255,255,255,0.88)';
+  ctx.fillStyle = cloudColor;
+  for (const c of CLOUDS) {
+    const cx = ((c.x + t * c.spd - cam.x * 0.12) % (viewW + 260) + (viewW + 260)) % (viewW + 260) - 130;
+    const cy = (c.y / 110) * skyH;
+    const cw = c.w * (viewW < 600 ? 0.75 : 1);
+    ctx.beginPath();
+    ctx.arc(cx, cy, cw * 0.22, 0, Math.PI * 2);
+    ctx.arc(cx + cw * 0.22, cy - cw * 0.1, cw * 0.26, 0, Math.PI * 2);
+    ctx.arc(cx + cw * 0.48, cy - cw * 0.02, cw * 0.22, 0, Math.PI * 2);
+    ctx.arc(cx + cw * 0.66, cy + cw * 0.05, cw * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Flying birds
+  if (S.dayMode !== 'night') {
+    ctx.strokeStyle = S.dayMode === 'evening' ? '#4a2a38' : '#334e68';
+    ctx.lineWidth = 1.6;
+    for (const b of BIRDS) {
+      const bx = ((b.x + t * b.spd) % (viewW + 80)) - 40;
+      const by = (b.y / 135) * skyH + Math.sin(t * 2 + b.phase) * 4;
+      const wing = Math.sin(t * 8 + b.phase) * 4;
+      ctx.beginPath();
+      ctx.moveTo(bx - 7, by + wing); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+      ctx.quadraticCurveTo(bx + 3, by - 3, bx + 7, by + wing);
+      ctx.stroke();
+    }
+  }
+
+  // Snowy Mountains Silhouette (NO Temple!)
+  const baseY = skyH + 10;
+  const mOff = -(cam.x * 0.08) % 300;
+  const mtns = [
+    { x: -120, w: 320, h: skyH * 0.64 },
+    { x: 140,  w: 360, h: skyH * 0.80 },
+    { x: 430,  w: 310, h: skyH * 0.68 },
+    { x: 690,  w: 380, h: skyH * 0.78 },
+    { x: 990,  w: 320, h: skyH * 0.62 },
+    { x: 1250, w: 360, h: skyH * 0.74 },
+  ];
+  for (const m of mtns) {
+    const mx = (((m.x + mOff) % (viewW + 640)) + (viewW + 640)) % (viewW + 640) - 220;
+    const mg = ctx.createLinearGradient(0, baseY - m.h, 0, baseY);
+    mg.addColorStop(0, S.dayMode === 'night' ? '#3a4f7a' : '#6c8ab5');
+    mg.addColorStop(1, S.dayMode === 'night' ? '#243554' : '#80a888');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.moveTo(mx - 40, baseY);
+    ctx.lineTo(mx + m.w * 0.5, baseY - m.h);
+    ctx.lineTo(mx + m.w + 40, baseY);
+    ctx.closePath();
+    ctx.fill();
+    // Snow cap
+    ctx.fillStyle = S.dayMode === 'night' ? '#cbd5f0' : S.dayMode === 'evening' ? '#ffe3d6' : '#f7fbff';
+    ctx.beginPath();
+    ctx.moveTo(mx + m.w * 0.5, baseY - m.h);
+    ctx.lineTo(mx + m.w * 0.34, baseY - m.h * 0.58);
+    ctx.lineTo(mx + m.w * 0.43, baseY - m.h * 0.51);
+    ctx.lineTo(mx + m.w * 0.52, baseY - m.h * 0.6);
+    ctx.lineTo(mx + m.w * 0.61, baseY - m.h * 0.51);
+    ctx.lineTo(mx + m.w * 0.67, baseY - m.h * 0.59);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawWorldGround(t) {
+  // Base lush valley grass
+  const gGrad = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+  gGrad.addColorStop(0, '#99d98c');
+  gGrad.addColorStop(0.5, '#8fd17d');
+  gGrad.addColorStop(0.82, '#78c679');
+  gGrad.addColorStop(1, '#e8d7a6');
+  ctx.fillStyle = gGrad;
+  ctx.fillRect(-120, -120, WORLD_W + 240, WORLD_H + 240);
+
+  // Subtle decorative grass tufts/patterns
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  for (let gx = 0; gx < WORLD_W; gx += 160) {
+    for (let gy = 300; gy < WORLD_H; gy += 160) {
+      ctx.beginPath(); ctx.ellipse(gx, gy, 55, 24, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Distant Ocean Beach (Bottom-Right)
+  ctx.save();
+  ctx.fillStyle = '#f2dca2';
+  ctx.beginPath();
+  ctx.moveTo(1820, WORLD_H + 80);
+  ctx.quadraticCurveTo(1880, 1280, 2120, 1180);
+  ctx.lineTo(WORLD_W + 120, 1120);
+  ctx.lineTo(WORLD_W + 120, WORLD_H + 120);
+  ctx.closePath();
+  ctx.fill();
+
+  // Animated Ocean Waves
+  const wg = ctx.createLinearGradient(1960, 1280, WORLD_W, WORLD_H);
+  wg.addColorStop(0, '#48cae4');
+  wg.addColorStop(0.5, '#0096c7');
+  wg.addColorStop(1, '#023e8a');
+  ctx.fillStyle = wg;
+  ctx.beginPath();
+  ctx.moveTo(1970, WORLD_H + 80);
+  ctx.quadraticCurveTo(2030, 1345 + Math.sin(t * 1.8) * 10, 2240, 1265 + Math.cos(t * 1.5) * 9);
+  ctx.lineTo(WORLD_W + 120, 1220);
+  ctx.lineTo(WORLD_W + 120, WORLD_H + 120);
+  ctx.closePath();
+  ctx.fill();
+  // Foam lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 3; i++) {
+    const off = (t * 22 + i * 28) % 84;
+    ctx.beginPath();
+    ctx.moveTo(2015 + off, 1520);
+    ctx.quadraticCurveTo(2090 + off, 1380, 2320 + off * 0.4, 1295);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Snow mountain foothills at north border of playable map
+  ctx.fillStyle = '#c5dec6';
+  ctx.fillRect(0, 0, WORLD_W, 380);
+  const footGrad = ctx.createLinearGradient(0, 260, 0, 410);
+  footGrad.addColorStop(0, '#e3f1f9');
+  footGrad.addColorStop(1, '#99d98c');
+  ctx.fillStyle = footGrad;
+  ctx.fillRect(0, 270, WORLD_W, 140);
+
+  // Flowing Central River + Waterfall from north snowy hills
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#6ec6e8';
+  ctx.lineWidth = 78;
+  ctx.beginPath();
+  ctx.moveTo(1230, 250);
+  ctx.bezierCurveTo(1180, 560, 1310, 820, 1260, 1080);
+  ctx.bezierCurveTo(1220, 1290, 1450, 1460, 1980, 1490);
+  ctx.stroke();
+  ctx.strokeStyle = '#48a9d6';
+  ctx.lineWidth = 54;
+  ctx.stroke();
+  // Animated river ripples
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([16, 26]);
+  ctx.lineDashOffset = -t * 36;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Waterfall sparkle at top
+  const wf = ctx.createLinearGradient(1230, 230, 1230, 340);
+  wf.addColorStop(0, '#e8fbff');
+  wf.addColorStop(1, 'rgba(110,198,232,0.2)');
+  ctx.fillStyle = wf;
+  ctx.fillRect(1196, 235, 68, 96);
+
+  // Wide Neat City-Style Roads
+  const drawRoad = (x1, y1, x2, y2, w = 66) => {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#dcd4c6';
+    ctx.lineWidth = w + 10;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = '#5f6672';
+    ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,245,190,0.75)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([18, 22]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  // Main horizontal avenues
+  drawRoad(340, 620, 1960, 620, 62);
+  drawRoad(340, 960, 1850, 960, 62);
+  // Connecting vertical avenues
+  drawRoad(420, 620, 420, 960, 56);
+  drawRoad(710, 620, 710, 960, 56);
+  drawRoad(1010, 620, 1010, 1180, 54);
+  drawRoad(1560, 620, 1560, 960, 54);
+  // Scenic Coastal Highway to distant Beach
+  drawRoad(1560, 960, 1980, 1340, 54);
+
+  // Wooden Scenic Bridge over River
+  [[1235, 620], [1262, 960]].forEach(([bx, by]) => {
+    ctx.fillStyle = '#a47148';
+    ctx.fillRect(bx - 56, by - 36, 112, 72);
+    ctx.fillStyle = '#c28d5e';
+    for (let px = -50; px < 50; px += 12) ctx.fillRect(bx + px, by - 32, 8, 64);
+    ctx.fillStyle = '#6f4518';
+    ctx.fillRect(bx - 56, by - 38, 112, 7);
+    ctx.fillRect(bx - 56, by + 31, 112, 7);
+  });
+
+  // Left-side Welcome Lobby Plaza (Sakura Stone Courtyard — NOT in middle of road!)
+  ctx.save();
+  ctx.fillStyle = '#f8ece2';
+  roundRectPath(115, 580, 260, 225, 28);
+  ctx.fill();
+  ctx.strokeStyle = '#d8b4a0';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#f0d8c8';
+  ctx.beginPath(); ctx.arc(245, 690, 58, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d97777';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🌸 వెల్‌కమ్ లాబీ (Spawn)', 245, 768);
+  ctx.restore();
+
+  // Farm Fields beside River
+  ctx.fillStyle = '#8b5e3c';
+  roundRectPath(1010, 1020, 220, 175, 16);
+  ctx.fill();
+  ctx.strokeStyle = '#c4a484'; ctx.lineWidth = 4; ctx.stroke();
+  S.crops.forEach((cr, idx) => {
+    const cx = 1030 + (idx % 2) * 95;
+    const cy = 1040 + Math.floor(idx / 2) * 76;
+    ctx.fillStyle = '#6c4427';
+    roundRectPath(cx, cy, 82, 60, 8); ctx.fill();
+    ctx.font = '24px serif'; ctx.textAlign = 'center';
+    const icon = cr.stage === 0 ? '🟫' : cr.stage === 1 ? '🌱' : cr.emoji;
+    ctx.fillText(icon, cx + 26, cy + 39);
+    ctx.fillText(icon, cx + 56, cy + 39);
+  });
+
+  // Zoo Enclosure Signs & Fenced 4 Separate Animal Zones
+  ctx.fillStyle = '#e5e0b8';
+  roundRectPath(1795, 595, 340, 270, 22);
+  ctx.fill();
+  ctx.strokeStyle = '#9c7c48'; ctx.lineWidth = 4; ctx.stroke();
+
+  ZOO_ZONES.forEach(z => {
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    roundRectPath(z.x - 58, z.y - 38, 116, 76, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 2.5; ctx.stroke();
+    const isReact = lastZooReact.id === z.id && Date.now() - lastZooReact.t < 2400;
+    const bounce = isReact ? Math.abs(Math.sin(t * 14)) * 10 : Math.sin(t * 2 + z.x) * 2;
+    ctx.font = '32px serif'; ctx.textAlign = 'center';
+    ctx.fillText(z.emoji, z.x, z.y + 4 - bounce);
+    ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#3a2c1c';
+    ctx.fillText(z.name, z.x, z.y + 28);
+    if (isReact) {
+      ctx.font = '18px serif';
+      ctx.fillText('✨', z.x + 28, z.y - 16 - bounce);
+    }
+  });
+
+  // Beach Umbrellas & Lounge Deck
+  [[2080, 1295, '#ff6b6b'], [2160, 1345, '#ffd166'], [2235, 1390, '#4ecdc4']].forEach(([ux, uy, col]) => {
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.beginPath(); ctx.ellipse(ux + 5, uy + 10, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(ux, uy, 20, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  });
+
+  // Outdoor Theater Waiting Chairs
+  [[1030, 515], [1030, 540], [1165, 570], [1192, 570]].forEach(([cx, cy]) => {
+    ctx.fillStyle = '#9e2a2b';
+    roundRectPath(cx - 10, cy - 8, 20, 14, 4); ctx.fill();
+  });
+}
+
+function roundRectPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawNamePill(x, y, text, bg = '#2c2420', fg = '#fff', size = 11.5) {
+  ctx.save();
+  ctx.font = `800 ${size}px "Noto Sans Telugu", system-ui, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const pw = tw + 16, ph = size + 10;
+  ctx.fillStyle = bg;
+  ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+  roundRectPath(x - pw / 2, y - ph / 2, pw, ph, 999);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 1);
+  ctx.restore();
+}
+
+function drawPlotGround(plot) {
+  ctx.save();
+  ctx.fillStyle = plot.owner === 'empty' ? 'rgba(235, 250, 210, 0.72)' : 'rgba(220, 244, 194, 0.92)';
+  roundRectPath(plot.x - plot.w / 2, plot.y - plot.h / 2, plot.w, plot.h, 18);
+  ctx.fill();
+  ctx.strokeStyle = plot.owner === 'empty' ? '#7a9e67' : '#a47148';
+  ctx.lineWidth = plot.owner === 'empty' ? 3 : 4.5;
+  if (plot.owner === 'empty') ctx.setLineDash([8, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Wooden Gate opening
+  ctx.fillStyle = '#d9b99b';
+  ctx.fillRect(plot.gateX - 24, plot.gateY - 5, 48, 10);
+  ctx.fillStyle = '#6f4518';
+  ctx.fillRect(plot.gateX - 27, plot.gateY - 7, 6, 14);
+  ctx.fillRect(plot.gateX + 21, plot.gateY - 7, 6, 14);
+  ctx.restore();
+}
+
+function drawWorldEntities(t) {
+  const plots = getPlots();
+  plots.forEach(drawPlotGround);
+
+  // Build Y-sorted draw queue for true 2.5D depth overlapping!
+  const drawList = [];
+
+  // Trees
+  WORLD_TREES.forEach(tr => {
+    drawList.push({
+      y: tr.y,
+      fn: () => {
+        const arr = tr.set === 'japan' ? sprites.treesJapan : sprites.treesIndian;
+        const spr = arr[tr.i];
+        const sway = Math.sin(t * 1.4 + tr.x * 0.03) * 0.025;
+        ctx.save();
+        ctx.translate(tr.x, tr.y);
+        ctx.rotate(sway);
+        if (spr) {
+          const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+          const sc = (95 * tr.sc) / Math.max(sw, sh);
+          ctx.drawImage(spr, -(sw * sc) / 2, -(sh * sc) + 12, sw * sc, sh * sc);
+        } else {
+          ctx.font = `${Math.round(46 * tr.sc)}px serif`;
+          ctx.textAlign = 'center';
+          const emo = tr.set === 'japan' ? ['🌸','🍁','🎋','🌲'][tr.i] : ['🌳','🌲','🌴','🌸','🌺','🥭'][tr.i];
+          ctx.fillText(emo, 0, -4);
+        }
+        ctx.restore();
+      },
+    });
+  });
+
+  // Forest Deer
+  FOREST_DEER.forEach(dr => {
+    const dx = dr.x + Math.sin(t * 0.55 + dr.phase) * 28;
+    const dy = dr.y + Math.cos(t * 0.4 + dr.phase) * 14;
+    drawList.push({
+      y: dy,
+      fn: () => {
+        ctx.font = '26px serif'; ctx.textAlign = 'center';
+        ctx.fillText('🦌', dx, dy);
+      },
+    });
+  });
+
+  // Houses & Garage Parked Vehicles + Name Boards + Owner Pets
+  plots.forEach(p => {
+    if (p.owner === 'empty') {
+      drawList.push({
+        y: p.y,
+        fn: () => {
+          drawNamePill(p.x, p.y - 6, `🏗️ ${p.houseName} (ఖాళీ)`, '#5b7f4e', '#fff', 11);
+          drawNamePill(p.x, p.y + 18, 'సురేష్ బాట్‌తో కట్టుకోండి', '#ffffff', '#2f4528', 10);
+        },
+      });
+      return;
+    }
+    // House sprite
+    drawList.push({
+      y: p.y + 18,
+      fn: () => {
+        const spr = sprites.houses[p.houseStyle];
+        ctx.save();
+        if (spr) {
+          const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+          const sc = 175 / Math.max(sw, sh);
+          ctx.drawImage(spr, p.x - (sw * sc) / 2, p.y - (sh * sc) + 52, sw * sc, sh * sc);
+        } else {
+          ctx.font = '88px serif'; ctx.textAlign = 'center';
+          ctx.fillText('🏡', p.x, p.y + 20);
+        }
+        // Night glow windows hint
+        if (S.dayMode === 'night') {
+          ctx.fillStyle = 'rgba(255,214,102,0.18)';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 10, 72, 0, Math.PI * 2); ctx.fill();
+        }
+        drawNamePill(p.x, p.y - 98, `🏡 ${p.houseName}`, p.owner === 'me' ? '#ff7b54' : '#334155', '#fff', 11);
+        ctx.restore();
+      },
+    });
+    // Vehicle parked INSIDE compound/garage
+    const showParked = (p.owner !== 'me') || (!S.player.driving && S.player.vehicleParked);
+    if (showParked) {
+      drawList.push({
+        y: p.garageY + 30,
+        fn: () => {
+          const vspr = getVehicleSprite(p.vehicleId);
+          ctx.save();
+          if (vspr) {
+            const sw = vspr.width || vspr.naturalWidth, sh = vspr.height || vspr.naturalHeight;
+            const sc = (p.vehicleId.startsWith('bike') ? 54 : 74) / Math.max(sw, sh);
+            ctx.drawImage(vspr, p.garageX - (sw * sc) / 2, p.garageY - (sh * sc) / 2 + 24, sw * sc, sh * sc);
+          } else {
+            ctx.font = '32px serif'; ctx.textAlign = 'center';
+            ctx.fillText(p.vehicleId.startsWith('bike') ? '🏍️' : '🚙', p.garageX, p.garageY + 26);
+          }
+          ctx.restore();
+        },
+      });
+    }
+    // Single Pet inside backyard (or following if owner === 'me' && petFollow!)
+    const pos = petPos[p.owner];
+    if (pos) {
+      drawList.push({
+        y: pos.y + 4,
+        fn: () => {
+          const pspr = sprites.pets[p.petIdx];
+          const bounce = Math.abs(Math.sin(t * 4.5 + p.petIdx)) * 3;
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.14)';
+          ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 3, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+          if (pspr) {
+            const sw = pspr.width || pspr.naturalWidth, sh = pspr.height || pspr.naturalHeight;
+            const sc = 42 / Math.max(sw, sh);
+            ctx.drawImage(pspr, pos.x - (sw * sc) / 2, pos.y - (sh * sc) + 2 - bounce, sw * sc, sh * sc);
+          } else {
+            ctx.font = '24px serif'; ctx.textAlign = 'center';
+            ctx.fillText(['🐶','🐺','🐱','🐰','🦜','🐼'][p.petIdx] || '🐾', pos.x, pos.y - bounce);
+          }
+          drawNamePill(pos.x, pos.y - 42, `🐾 ${p.petName}`, 'rgba(255,255,255,0.9)', '#4a3525', 9.5);
+          ctx.restore();
+        },
+      });
+    }
+  });
+
+  // Grand VARANASI Movie Theater
+  drawList.push({
+    y: ZONES.theater.y + 52,
+    fn: () => {
+      const spr = sprites.theater;
+      if (spr) {
+        const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+        const sc = 225 / Math.max(sw, sh);
+        ctx.drawImage(spr, ZONES.theater.x - (sw * sc) / 2, ZONES.theater.y - (sh * sc) + 88, sw * sc, sh * sc);
+      } else {
+        ctx.font = '96px serif'; ctx.textAlign = 'center'; ctx.fillText('🎬', ZONES.theater.x, ZONES.theater.y + 20);
+      }
+      const pulse = 0.8 + 0.2 * Math.sin(t * 4);
+      drawNamePill(ZONES.theater.x, ZONES.theater.y - 122, '🎬 వారణాసి (VARANASI) — టికెట్ కౌంటర్', `rgba(160,32,32,${pulse})`, '#ffe8a3', 11.5);
+    },
+  });
+
+  // Giant Ferris Wheel
+  drawList.push({
+    y: ZONES.wheel.y + 60,
+    fn: () => {
+      const spr = sprites.wheel;
+      const sway = Math.sin(t * 0.6) * 0.02;
+      ctx.save();
+      ctx.translate(ZONES.wheel.x, ZONES.wheel.y + 60);
+      if (spr) {
+        const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+        const sc = 215 / Math.max(sw, sh);
+        // Subtle light ring glow around ferris wheel
+        ctx.fillStyle = S.dayMode === 'night' ? 'rgba(255,214,102,0.2)' : 'rgba(255,240,180,0.08)';
+        ctx.beginPath(); ctx.arc(0, -100, 92, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(sway);
+        ctx.drawImage(spr, -(sw * sc) / 2, -(sh * sc) + 12, sw * sc, sh * sc);
+      } else {
+        ctx.font = '96px serif'; ctx.textAlign = 'center'; ctx.fillText('🎡', 0, -40);
+      }
+      ctx.restore();
+      drawNamePill(ZONES.wheel.x, ZONES.wheel.y - 146, '🎡 జెయింట్ వీల్', '#2563eb', '#fff', 11);
+    },
+  });
+
+  // Zoo Park Main Sprite
+  drawList.push({
+    y: ZONES.zoo.y + 42,
+    fn: () => {
+      const spr = sprites.zoo;
+      if (spr) {
+        const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+        const sc = 175 / Math.max(sw, sh);
+        ctx.drawImage(spr, ZONES.zoo.x - (sw * sc) / 2, ZONES.zoo.y - (sh * sc) + 60, sw * sc, sh * sc);
+      }
+      drawNamePill(ZONES.zoo.x, ZONES.zoo.y - 98, '🦁 జూ పార్క్ (4 సెపరేట్ జోన్లు)', '#15803d', '#fff', 11);
+    },
+  });
+
+  // Department Bots (Telugu Voice-over!)
+  DEPT_BOTS.forEach(b => {
+    drawList.push({
+      y: b.y,
+      fn: () => {
+        const bob = Math.sin(t * 3 + b.x) * 2.5;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath(); ctx.ellipse(b.x, b.y + 4, 15, 5, 0, 0, Math.PI * 2); ctx.fill();
+        // Cute uniform bot figure
+        ctx.fillStyle = b.uniform;
+        roundRectPath(b.x - 13, b.y - 32 - bob, 26, 28, 10); ctx.fill();
+        ctx.fillStyle = '#fde2c4';
+        ctx.beginPath(); ctx.arc(b.x, b.y - 42 - bob, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2c2420';
+        ctx.beginPath(); ctx.arc(b.x - 4, b.y - 43 - bob, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(b.x + 4, b.y - 43 - bob, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '14px serif'; ctx.textAlign = 'center';
+        ctx.fillText(b.emoji, b.x, b.y - 16 - bob);
+        const label = b.id === 'venkat' ? `${S.workerName} (ఫార్మ్)` : b.name;
+        drawNamePill(b.x, b.y - 68, label, b.uniform, '#fff', 10);
+        ctx.restore();
+      },
+    });
+  });
+
+  // Prabhas & Srikanth Companion Bots
+  COMPANIONS.forEach(cp => {
+    if (cp.inRide && S.player.driving) return;
+    drawList.push({
+      y: cp.y,
+      fn: () => {
+        const moving = Math.hypot(cp.tx - cp.x, cp.ty - cp.y) > 4;
+        const bob = moving ? Math.abs(Math.sin(t * 9)) * 5 : Math.sin(t * 2.5 + cp.x) * 1.8;
+        drawCharacterSprite(cp.x, cp.y - bob, cp.avatarIdx, cp.name, cp.tagColor, 'none', false);
+        if (cp.speech && Date.now() < cp.speechUntil) {
+          drawNamePill(cp.x, cp.y - 110, `💬 ${cp.speech}`, '#fff', '#222', 10.5);
+        }
+      },
+    });
+  });
+
+  // Player (On foot OR Driving SUV/Bike!)
+  drawList.push({
+    y: S.player.y,
+    fn: () => {
+      if (S.player.driving) {
+        const vspr = getVehicleSprite(S.player.vehicleId);
+        const vib = Math.sin(t * 22) * 1.2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath(); ctx.ellipse(S.player.x, S.player.y + 8, 38, 12, 0, 0, Math.PI * 2); ctx.fill();
+        if (vspr) {
+          const sw = vspr.width || vspr.naturalWidth, sh = vspr.height || vspr.naturalHeight;
+          const sc = (S.player.vehicleId.startsWith('bike') ? 76 : 108) / Math.max(sw, sh);
+          ctx.drawImage(vspr, S.player.x - (sw * sc) / 2, S.player.y - (sh * sc) + 18 + vib, sw * sc, sh * sc);
+        } else {
+          ctx.font = '46px serif'; ctx.textAlign = 'center';
+          ctx.fillText(S.player.vehicleId.startsWith('bike') ? '🏍️' : '🚙', S.player.x, S.player.y + 4 + vib);
+        }
+        const riders = 1 + COMPANIONS.filter(c => c.inRide).length;
+        const maxSeats = VEHICLE_LIST.find(v => v.id === S.player.vehicleId)?.seats || 4;
+        drawNamePill(S.player.x, S.player.y - 78, `🚘 ${S.player.name} (${riders}/${maxSeats})`, S.player.tagColor, '#fff', 11);
+        ctx.restore();
+      } else {
+        const moving = !!(playerTarget || Math.hypot(joyVec.x, joyVec.y) > 0.1 || keys.w || keys.a || keys.s || keys.d || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight);
+        const bob = moving ? Math.abs(Math.sin(walkPhase * 9)) * 6 : Math.sin(t * 2.8) * 1.5;
+        drawCharacterSprite(S.player.x, S.player.y - bob, S.player.avatarIdx, S.player.name, S.player.tagColor, S.player.accessory, S.player.chatting);
+      }
+    },
+  });
+
+  // Sort by Y ascending so foreground naturally covers background
+  drawList.sort((a, b) => a.y - b.y);
+  for (const item of drawList) item.fn();
+
+  // Falling Pink Sakura Petals around Left Japanese Garden Lobby
+  ctx.fillStyle = 'rgba(255, 183, 197, 0.92)';
+  for (const pt of PETALS) {
+    const px = pt.x + Math.sin(t * 1.4 + pt.drift) * 20;
+    const py = 470 + ((pt.y - 470 + t * pt.spd) % 360);
+    ctx.beginPath(); ctx.ellipse(px, py, 4.2, 2.5, t + pt.drift, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Destination tap marker
+  if (playerTarget) {
+    const pr = 10 + Math.sin(t * 8) * 4;
+    ctx.strokeStyle = '#ff7b54'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(playerTarget.x, playerTarget.y, pr * 1.4, pr * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+function drawCharacterSprite(x, y, avIdx, name, tagColor, acc, chatting) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(x, y + 4, 18, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+  const spr = sprites.avatars[avIdx];
+  if (spr) {
+    const sw = spr.width || spr.naturalWidth, sh = spr.height || spr.naturalHeight;
+    const sc = 76 / Math.max(sw, sh);
+    ctx.drawImage(spr, x - (sw * sc) / 2, y - (sh * sc) + 5, sw * sc, sh * sc);
+  } else {
+    ctx.fillStyle = tagColor; roundRectPath(x - 14, y - 40, 28, 34, 10); ctx.fill();
+    ctx.fillStyle = '#f8d2b8'; ctx.beginPath(); ctx.arc(x, y - 52, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x - 4, y - 52, 2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(x + 4, y - 52, 2, 0, Math.PI * 2); ctx.fill();
+  }
+  const accObj = ACCESSORY_LIST.find(a => a.id === acc);
+  if (accObj && accObj.id !== 'none') {
+    ctx.font = '16px serif'; ctx.textAlign = 'center';
+    ctx.fillText(accObj.icon, x, y - 74);
+  }
+  if (chatting) {
+    ctx.font = '16px serif'; ctx.textAlign = 'center';
+    ctx.fillText('📱', x + 22, y - 42);
+  }
+  drawNamePill(x, y - 88, name, tagColor, '#fff', 11);
+  ctx.restore();
+}
+
+// =========================================================================
+// 7. SIMULATION LOOP, MOVEMENT, PROXIMITY AUDIO & CONTEXT ACTIONS
+// =========================================================================
+let lastTime = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  animT += dt;
+
+  if (S.loggedIn) {
+    updateMovement(dt);
+    updateCompanions(dt);
+    updatePets(dt);
+    updateProximityAudio(dt);
+    updateContextActions();
+  }
+
+  // Render
+  const skyH = viewH * 0.21;
+  ctx.clearRect(0, 0, viewW, viewH);
+  // Smooth camera follow
+  cam.x += (cam.tx - cam.x) * Math.min(1, dt * 6.5);
+  cam.y += (cam.ty - cam.y) * Math.min(1, dt * 6.5);
+  cam.zoom += (cam.tzoom - cam.zoom) * Math.min(1, dt * 7);
+
+  ctx.save();
+  ctx.translate(viewW / 2, skyH + (viewH - skyH) / 2);
+  ctx.scale(cam.zoom, cam.zoom);
+  ctx.translate(-cam.x, -cam.y);
+  drawWorldGround(animT);
+  drawWorldEntities(animT);
+  ctx.restore();
+
+  drawSkyBand(skyH, animT);
+
+  // Night / Evening subtle ambient overlay on world
+  if (S.dayMode === 'night') {
+    ctx.fillStyle = 'rgba(12, 22, 52, 0.24)';
+    ctx.fillRect(0, skyH + 10, viewW, viewH - skyH);
+  } else if (S.dayMode === 'evening') {
+    ctx.fillStyle = 'rgba(255, 130, 80, 0.1)';
+    ctx.fillRect(0, skyH + 10, viewW, viewH - skyH);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+function updateMovement(dt) {
+  let vx = joyVec.x, vy = joyVec.y;
+  if (keys.w || keys.ArrowUp) vy -= 1;
+  if (keys.s || keys.ArrowDown) vy += 1;
+  if (keys.a || keys.ArrowLeft) vx -= 1;
+  if (keys.d || keys.ArrowRight) vx += 1;
+
+  const vObj = VEHICLE_LIST.find(v => v.id === S.player.vehicleId);
+  const spd = S.player.driving ? (vObj?.speed || 295) : 195;
+
+  if (Math.hypot(vx, vy) > 0.12) {
+    playerTarget = null;
+    const len = Math.hypot(vx, vy);
+    S.player.x += (vx / len) * spd * dt;
+    S.player.y += (vy / len) * spd * dt;
+    walkPhase += dt;
+    cam.tx = S.player.x; cam.ty = S.player.y;
+  } else if (playerTarget) {
+    const dx = playerTarget.x - S.player.x;
+    const dy = playerTarget.y - S.player.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 8) playerTarget = null;
+    else {
+      S.player.x += (dx / dist) * spd * dt;
+      S.player.y += (dy / dist) * spd * dt;
+      walkPhase += dt;
+      cam.tx = S.player.x; cam.ty = S.player.y;
+    }
+  }
+  S.player.x = Math.max(70, Math.min(WORLD_W - 70, S.player.x));
+  S.player.y = Math.max(410, Math.min(WORLD_H - 40, S.player.y));
+}
+
+function updateCompanions(dt) {
+  COMPANIONS.forEach((cp, i) => {
+    if (cp.task === 'follow' || cp.inRide) {
+      cp.tx = S.player.x + (i === 0 ? -52 : 52);
+      cp.ty = S.player.y + (i === 0 ? 18 : 22);
+    }
+    const dx = cp.tx - cp.x, dy = cp.ty - cp.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 6) {
+      const spd = cp.task === 'follow' ? 190 : 120;
+      cp.x += (dx / d) * spd * dt;
+      cp.y += (dy / d) * spd * dt;
+    }
+  });
+}
+
+function updatePets(dt) {
+  const plots = getPlots();
+  const myPlot = plots[0];
+  // Strictly keep Prabhas's and Srikanth's pets inside THEIR compound backyard!
+  [['prabhas', plots[1]], ['srikanth', plots[2]]].forEach(([key, pl]) => {
+    const p = petPos[key];
+    const tx = pl.petHomeX + Math.sin(animT * 0.8 + pl.x) * 18;
+    const ty = pl.petHomeY + Math.cos(animT * 0.6 + pl.y) * 10;
+    p.x += (tx - p.x) * dt * 2;
+    p.y += (ty - p.y) * dt * 2;
+  });
+  // Player's OWN pet follows ONLY if Follow Me is explicitly turned ON!
+  const mp = petPos.me;
+  if (S.player.petFollow && !S.player.driving) {
+    const tx = S.player.x - 42;
+    const ty = S.player.y + 18;
+    const d = Math.hypot(tx - mp.x, ty - mp.y);
+    if (d > 10) {
+      mp.x += ((tx - mp.x) / d) * Math.min(d, 195 * dt);
+      mp.y += ((ty - mp.y) / d) * Math.min(d, 195 * dt);
+    }
+  } else {
+    const tx = myPlot.petHomeX + Math.sin(animT * 0.9) * 18;
+    const ty = myPlot.petHomeY + Math.cos(animT * 0.7) * 10;
+    mp.x += (tx - mp.x) * dt * 2.2;
+    mp.y += (ty - mp.y) * dt * 2.2;
+  }
+}
+
+function updateProximityAudio(dt) {
+  if (!ambientNodes || !audioCtx || soundMuted) return;
+  const px = S.player.x, py = S.player.y;
+  const distRiver = Math.abs(px - 1245);
+  const riverVol = Math.max(0, 1 - distRiver / 260) * 0.09;
+  const distBeach = Math.hypot(px - 2100, py - 1350);
+  const oceanVol = Math.max(0, 1 - distBeach / 420) * 0.14;
+  const distWheel = Math.hypot(px - ZONES.wheel.x, py - ZONES.wheel.y);
+  const distTheater = Math.hypot(px - ZONES.theater.x, py - ZONES.theater.y);
+  const distForest = Math.hypot(px - ZONES.forest.x, py - ZONES.forest.y);
+
+  ambientNodes.river.g.gain.setTargetAtTime(riverVol, audioCtx.currentTime, 0.25);
+  ambientNodes.ocean.g.gain.setTargetAtTime(oceanVol, audioCtx.currentTime, 0.25);
+  ambientNodes.engGain.gain.setTargetAtTime(S.player.driving ? 0.045 : 0, audioCtx.currentTime, 0.15);
+
+  let label = 'ప్రశాంతం';
+  if (S.player.driving) label = 'కారు/బైక్ ఇంజిన్';
+  else if (oceanVol > 0.03) label = 'సముద్రపు అలలు 🌊';
+  else if (distWheel < 210) {
+    label = 'జెయింట్ వీల్ 🎡';
+    ambientNodes.wheelTick += dt;
+    if (ambientNodes.wheelTick > 1.4) { ambientNodes.wheelTick = 0; playTone(523, 0.18, 'triangle', 0.04); setTimeout(() => playTone(659, 0.18, 'triangle', 0.04), 160); }
+  } else if (distTheater < 200) {
+    label = 'వారణాసి థియేటర్ 🎬';
+    ambientNodes.theaterTick += dt;
+    if (ambientNodes.theaterTick > 2.8) { ambientNodes.theaterTick = 0; playTone(196, 0.5, 'triangle', 0.035); playTone(293, 0.6, 'sine', 0.03); }
+  } else if (riverVol > 0.025) label = 'నది గలగలలు 💧';
+  else if (distForest < 240) {
+    label = 'అడవి & పక్షులు 🌲';
+    ambientNodes.birdTick += dt;
+    if (ambientNodes.birdTick > 2.2) { ambientNodes.birdTick = 0; playSFX('chirp'); }
+  }
+  if (label !== lastHearLabel) {
+    lastHearLabel = label;
+    document.getElementById('hudHear').textContent = `🔊 ${label}`;
+  }
+
+  // Trigger Telugu greeting once when walking right up to a Dept Bot
+  const closeBot = DEPT_BOTS.find(b => Math.hypot(b.x - px, b.y - py) < 88);
+  if (closeBot && closeBot.id !== nearBotId) {
+    nearBotId = closeBot.id;
+    speakTelugu(closeBot.name, closeBot.line);
+  } else if (!closeBot) {
+    nearBotId = null;
+  }
+}
+
+function updateContextActions() {
+  const bar = document.getElementById('contextActions');
+  const px = S.player.x, py = S.player.y;
+  const actions = [];
+
+  const plots = getPlots();
+  for (const pl of plots) {
+    if (pl.owner !== 'empty' && Math.hypot(pl.x - px, pl.y - py) < 165) {
+      actions.push({ label: pl.owner === 'me' ? `🚪 నా ఇంటి లోపలికి` : `👀 ${pl.ownerLabel} ఇల్లు చూడండి`, cls: 'btn-primary', fn: () => openHouseInterior(pl) });
+      if (pl.owner === 'me' && S.player.driving) {
+        actions.push({ label: '🅿️ గ్యారేజ్ లోపల పార్క్', cls: 'btn-green', fn: () => { S.player.driving = false; S.player.vehicleParked = true; saveState(); updateHudPills(); playSFX('click'); showSubtitle('', 'వాహనం ఇంటి కాంపౌండ్ గ్యారేజ్‌లో భద్రంగా పార్క్ చేయబడింది!'); } });
+      }
+      break;
+    } else if (pl.owner === 'empty' && Math.hypot(pl.x - px, pl.y - py) < 130) {
+      actions.push({ label: `🏗️ ${pl.houseName} కట్టండి`, cls: 'btn-green', fn: () => openBuilderModal(pl) });
+    }
+  }
+  if (Math.hypot(ZONES.theater.x - px, ZONES.theater.y - py) < 185) {
+    actions.push({ label: '🎟️ వారణాసి థియేటర్ / టికెట్', cls: 'btn-primary', fn: openTheaterModal });
+  }
+  if (Math.hypot(ZONES.wheel.x - px, ZONES.wheel.y - py) < 180) {
+    actions.push({ label: '🎡 జెయింట్ వీల్ ఎక్కండి', cls: 'btn-blue', fn: openWheelModal });
+  }
+  const nearZoo = ZOO_ZONES.find(z => Math.hypot(z.x - px, z.y - py) < 95);
+  if (nearZoo) {
+    actions.push({ label: `${nearZoo.emoji} ${nearZoo.name} చూడండి`, cls: 'btn-green', fn: () => reactZooAnimal(nearZoo) });
+  } else if (Math.hypot(ZONES.zoo.x - px, ZONES.zoo.y - py) < 190) {
+    actions.push({ label: '🦁 జూ పార్క్ (4 జోన్లు)', cls: 'btn-green', fn: openZooModal });
+  }
+  if (Math.hypot(1080 - px, 1110 - py) < 185) {
+    actions.push({ label: '🌾 పొలం & మార్కెట్ స్టాల్', cls: 'btn-green', fn: openFarmModal });
+  }
+  if (Math.hypot(ZONES.lobby.x - px, ZONES.lobby.y - py) < 140) {
+    actions.push({ label: '👋 మాయా రూల్స్ వినండి', cls: 'btn-soft', fn: () => speakTelugu('మాయా', DEPT_BOTS[0].line, true) });
+  }
+
+  const key = actions.map(a => a.label).join('|');
+  if (key === activeContext) return;
+  activeContext = key;
+  bar.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `btn ${a.cls} btn-sm`;
+    b.textContent = a.label;
+    b.onclick = a.fn;
+    bar.appendChild(b);
+  });
+}
+
+// =========================================================================
+// 8. INTERACTIVE MODALS (House Interior, Varanasi Cinema, Wheel, Zoo, Farm, Bots, Phone, Admin)
+// =========================================================================
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.add('hidden');
+  S.player.chatting = false;
+}
+document.getElementById('modalCloseBtn').onclick = closeModal;
+document.getElementById('modalBackdrop').onclick = e => { if (e.target.id === 'modalBackdrop') closeModal(); };
+
+// House Visual Interior Modal
+function openHouseInterior(plot) {
+  const isMine = plot.owner === 'me';
+  const pObj = PET_LIST[plot.petIdx] || PET_LIST[0];
+  const vObj = VEHICLE_LIST.find(v => v.id === plot.vehicleId);
+  openModal(`🏡 ${plot.houseName} (${isMine ? 'మీ ఇల్లు' : 'విజిట్ ఓన్లీ'})`, `
+    <div class="${isMine ? 'info-banner' : 'warn-banner'}">
+      ${isMine
+        ? `🔐 ల్యాండ్ అనుమతి: <b>${S.landPerm === 'invite' ? 'ఇన్వైట్ ఓన్లీ' : 'ఫ్రెండ్స్ విజిట్ చేయొచ్చు'}</b> — ఎవరూ మీ ఇంటిని డిస్ట్రాయ్ చేయలేరు!`
+        : `🛡️ <b>Visit Only:</b> మీరు ${plot.ownerLabel} ఇంటిని చూడవచ్చు, ఎంజాయ్ చేయవచ్చు—కానీ ఏమీ మార్చడానికి/డిస్ట్రాయ్ చేయడానికి అనుమతి లేదు!`}
+    </div>
+    <div class="interior-grid">
+      <div class="room-box room-living">
+        <div style="font-weight:800;font-size:0.84rem;">🛋️ హాల్ & స్మార్ట్ టీవీ</div>
+        <div class="smart-tv ${S.tvOn ? 'on' : ''}">${S.tvOn ? `▶️ ${S.tvChannel}` : '📺 టీవీ ఆఫ్‌లో ఉంది'}</div>
+        ${isMine ? `<button class="btn btn-blue btn-sm" style="margin-top:6px;width:100%;" id="btnToggleTv">${S.tvOn ? '⏹️ టీవీ ఆఫ్' : '▶️ స్మార్ట్ టీవీ ఆన్'}</button>` : ''}
+      </div>
+      <div class="room-box room-bed">
+        <div style="font-weight:800;font-size:0.84rem;">🛏️ బెడ్‌రూమ్ & గ్యారేజ్</div>
+        <div style="font-size:0.76rem;margin-top:6px;">🛌 కంఫర్ట్ బెడ్ & ఏసీ</div>
+        <div style="font-size:0.76rem;margin-top:4px;">🚘 పార్క్ చేసిన వాహనం: <b>${vObj?.name || 'కారు'}</b> (${vObj?.seats} సీట్లు)</div>
+        ${isMine ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;" id="btnIntDrive">🚗 బయటకు తీసి డ్రైవ్</button>` : ''}
+      </div>
+      <div class="room-box room-kitchen">
+        <div style="font-weight:800;font-size:0.84rem;">🍳 కిచెన్ & డైనింగ్</div>
+        <div style="font-size:0.76rem;margin-top:6px;">☕ వేడి కాఫీ, బిర్యానీ & స్నాక్స్ రెడీ!</div>
+        <div style="font-size:0.74rem;margin-top:6px;">🐾 <b>1 పెట్:</b> ${escapeHtml(plot.petName)} (${pObj.name})</div>
+        <button class="btn btn-soft btn-sm" style="margin-top:6px;" id="btnPetCare">🎾 పెట్‌తో ఆడుకోండి</button>
+      </div>
+      <div class="room-box room-garden">
+        <div style="font-weight:800;font-size:0.84rem;">🌻 బ్యాక్‌యార్డ్ గార్డెన్</div>
+        <div style="font-size:1.5rem;margin-top:8px;letter-spacing:4px;">${S.gardenFlowers.join(' ')}</div>
+        ${isMine ? `<button class="btn btn-green btn-sm" style="margin-top:8px;width:100%;" id="btnAddFlower">🌱 కొత్త పువ్వు నాటండి</button>` : ''}
+      </div>
+    </div>
+    ${isMine ? `
+    <div class="card">
+      <h4>⚙️ ఇంటి సెట్టింగ్స్</h4>
+      <div class="btn-grid">
+        <button class="btn btn-soft btn-sm" id="btnSwitchHouse">🏡 డిజైన్ మార్చు</button>
+        <button class="btn btn-soft btn-sm" id="btnPermToggle">🔐 అనుమతి మార్చు</button>
+      </div>
+    </div>` : ''}
+  `);
+  const tvBtn = document.getElementById('btnToggleTv');
+  if (tvBtn) tvBtn.onclick = () => { S.tvOn = !S.tvOn; playSFX('click'); saveState(); openHouseInterior(plot); };
+  const drvBtn = document.getElementById('btnIntDrive');
+  if (drvBtn) drvBtn.onclick = () => { closeModal(); S.player.driving = true; S.player.vehicleParked = false; S.player.x = plot.gateX; S.player.y = plot.gateY + 40; centerCameraOn(S.player.x, S.player.y); updateHudPills(); playSFX('horn'); };
+  document.getElementById('btnPetCare').onclick = () => { playSFX(pObj.sound); showSubtitle(plot.petName, `${plot.petName} సంతోషంగా గంతులేస్తోంది! 🐾`); };
+  const flBtn = document.getElementById('btnAddFlower');
+  if (flBtn) flBtn.onclick = () => { const pool = ['🌹','🌷','🌻','🌼','🌺','💐']; S.gardenFlowers.push(pool[Math.floor(Math.random()*pool.length)]); if (S.gardenFlowers.length > 8) S.gardenFlowers.shift(); playSFX('coin'); saveState(); openHouseInterior(plot); };
+  const swBtn = document.getElementById('btnSwitchHouse');
+  if (swBtn) swBtn.onclick = () => { const ids = HOUSE_LIST.map(h => h.id); S.player.houseStyle = ids[(ids.indexOf(S.player.houseStyle) + 1) % ids.length]; saveState(); openHouseInterior(getPlots()[0]); };
+  const pmBtn = document.getElementById('btnPermToggle');
+  if (pmBtn) pmBtn.onclick = () => { S.landPerm = S.landPerm === 'invite' ? 'visit' : 'invite'; saveState(); openHouseInterior(getPlots()[0]); };
+}
+
+// Practical VARANASI Movie Theater (Ticket Required + Seats!)
+function openTheaterModal() {
+  if (!S.hasMovieTicket) {
+    speakTelugu('కిరణ్ (టికెట్ బాట్)', 'వారణాసి సినిమా టికెట్ తీసుకుంటేనే హాల్ లోపలికి వెళ్లగలరు! టికెట్ ధర 20 కాయిన్స్.', true);
+    openModal('🎟️ డ్రీమ్ సినిమాస్ — టికెట్ కౌంటర్', `
+      <div class="cinema-screen">
+        <div style="font-size:0.75rem;letter-spacing:2px;">NOW SHOWING</div>
+        <div style="font-size:1.8rem;font-weight:900;letter-spacing:3px;color:#ffd166;">VARANASI</div>
+        <div style="font-size:0.8rem;margin-top:4px;">నంది మీద కత్తి పట్టుకున్న పోస్టర్ ⚔️🐂</div>
+      </div>
+      <div class="warn-banner">🚪 <b>ప్రాక్టికల్ రూల్:</b> టికెట్ లేకుండా ఎవరూ సినిమా హాల్ లోపలికి వెళ్లలేరు. బయట వెయిటింగ్ చైర్స్ ఉన్నాయి.</div>
+      <button class="btn btn-primary" style="width:100%;" id="btnBuyMovieTicket">🎟️ వారణాసి టికెట్ కొనుగోలు (🪙 20)</button>
+    `);
+    document.getElementById('btnBuyMovieTicket').onclick = () => {
+      if (S.coins < 20) { showSubtitle('', 'తగినన్ని కాయిన్స్ లేవు! పొలం పని చేసి కాయిన్స్ సంపాదించండి.'); return; }
+      S.coins -= 20;
+      S.hasMovieTicket = true;
+      saveState(); updateHudPills();
+      playSFX('ticket');
+      speakTelugu('కిరణ్', 'మీ టికెట్ రెడీ! దయచేసి లోపలికి వెళ్లి మీకు నచ్చిన సీట్లో కూర్చోండి.', true);
+      openTheaterModal();
+    };
+    return;
+  }
+  const seatHtml = Array.from({ length: 12 }, (_, i) => {
+    const isPrabhas = i === 2, isSri = i === 3, isMe = S.movieSeat === i;
+    const cls = isMe ? 'me' : (isPrabhas || isSri) ? 'occupied' : '';
+    const txt = isMe ? `మీరు` : isPrabhas ? 'ప్రభాస్' : isSri ? 'శ్రీకాంత్' : `S${i + 1}`;
+    return `<button type="button" class="seat-btn ${cls}" data-seat="${i}">💺<br>${txt}</button>`;
+  }).join('');
+  openModal('🎬 వారణాసి సినిమా హాల్ — సీట్ ఎంచుకోండి', `
+    <div class="cinema-screen" id="cinScreen">
+      <div style="font-size:0.7rem;letter-spacing:2px;">DREAM CINEMAS — 4K</div>
+      <div style="font-size:2rem;font-weight:900;letter-spacing:4px;color:#ffd166;text-shadow:0 2px 10px rgba(0,0,0,0.6);">VARANASI</div>
+      <div style="font-size:0.82rem;margin-top:4px;">🐂 నందిపై కత్తి పట్టుకుని వస్తున్న వీరుడు ⚔️</div>
+      <canvas id="theaterPosterC" width="180" height="120" style="margin-top:8px;max-width:100%;border-radius:10px;background:rgba(255,255,255,0.08);"></canvas>
+    </div>
+    <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;text-align:center;">ప్రభాస్ (S3) & శ్రీకాంత్ (S4) పక్కన మీ సీటు నొక్కి కూర్చోండి:</div>
+    <div class="cinema-seats">${seatHtml}</div>
+    <div class="btn-grid" style="margin-top:10px;">
+      <button class="btn btn-soft btn-sm" id="btnZoomPoster">🔍 పోస్టర్ జూమ్</button>
+      <button class="btn btn-blue btn-sm" id="btnCinemaSfx">🔊 సినిమా సౌండ్</button>
+    </div>
+  `);
+  drawMiniSprite(document.getElementById('theaterPosterC'), sprites.theater, '🎬');
+  document.querySelectorAll('[data-seat]').forEach(btn => btn.onclick = () => {
+    const i = parseInt(btn.dataset.seat, 10);
+    if (i === 2 || i === 3) { showSubtitle('', 'ఆ సీట్లో ప్రభాస్ / శ్రీకాంత్ ఉన్నారు — పక్క సీట్ ఎంచుకోండి!'); return; }
+    S.movieSeat = i; saveState(); playSFX('cinema');
+    speakTelugu('ప్రభాస్', 'వాహ్! వారణాసి పోస్టర్, మ్యూజిక్ అదిరిపోయింది!', true);
+    openTheaterModal();
+  });
+  document.getElementById('btnZoomPoster').onclick = () => document.getElementById('cinScreen').classList.toggle('zoomed');
+  document.getElementById('btnCinemaSfx').onclick = () => playSFX('cinema');
+}
+
+// Giant Ferris Wheel Ride
+function openWheelModal() {
+  speakTelugu('రాజు (వీల్ బాట్)', 'జెయింట్ వీల్ ఎక్కాలనుకుంటున్నారా? దిగాలనుకుంటున్నారా?', true);
+  openModal('🎡 జెయింట్ వీల్ రైడ్', `
+    <div class="wheel-ride-box">
+      <div style="font-size:3rem;">🎡</div>
+      <div style="font-weight:800;font-size:0.95rem;">వ్యూపాయింట్ నుండి డ్రీమ్ వరల్డ్ చూడండి!</div>
+      <div style="font-size:0.76rem;opacity:0.9;margin-top:4px;">మంచు పర్వతాలు, నది, జపాన్ గార్డెన్ & దూరంగా బీచ్ కనిపిస్తాయి.</div>
+    </div>
+    <div class="btn-grid">
+      <button class="btn btn-primary" id="btnRideWheel">⬆️ ఎక్కి తిరగండి</button>
+      <button class="btn btn-soft" id="btnExitWheel">⬇️ దిగండి</button>
+    </div>
+  `);
+  document.getElementById('btnRideWheel').onclick = () => {
+    playSFX('coin');
+    speakTelugu('రాజు', 'హోయ్! రైడ్ మొదలైంది, చుట్టూ ప్రకృతిని ఆస్వాదించండి!', true);
+    closeModal();
+    centerCameraOn(ZONES.wheel.x, ZONES.wheel.y - 40, 0.72);
+    setTimeout(() => centerCameraOn(S.player.x, S.player.y, 1.0), 4200);
+  };
+  document.getElementById('btnExitWheel').onclick = () => {
+    speakTelugu('రాజు', 'మీరు సురక్షితంగా దిగారు. ధన్యవాదాలు!', true);
+    closeModal();
+  };
+}
+
+// Zoo Park 4 Separate Visitable Enclosures
+function reactZooAnimal(z) {
+  playSFX(z.sound);
+  lastZooReact = { id: z.id, t: Date.now(), emoji: z.emoji };
+  showSubtitle(z.name, z.msg);
+  speakTelugu('రమేష్ (జూ బాట్)', z.msg, true);
+}
+function openZooModal() {
+  speakTelugu('రమేష్ (జూ బాట్)', 'జూ పార్క్ చూడాలనుకుంటున్నారా? ఒక్కో జంతువు దగ్గరికి వెళ్లి చూడండి!', true);
+  openModal('🦁 జూ పార్క్ — 4 సెపరేట్ జోన్లు', `
+    <div class="info-banner">ప్రతి జంతువును వేర్వేరుగా విజిట్ చేసి వాటి శబ్దాలు & రియాక్షన్లు చూడండి:</div>
+    <div class="btn-grid">
+      ${ZOO_ZONES.map(z => `<button class="btn btn-green btn-sm" data-zz="${z.id}">${z.emoji} ${z.name}</button>`).join('')}
+    </div>
+  `);
+  document.querySelectorAll('[data-zz]').forEach(b => b.onclick = () => {
+    const z = ZOO_ZONES.find(x => x.id === b.dataset.zz);
+    closeModal();
+    S.player.x = z.x; S.player.y = z.y + 48;
+    centerCameraOn(z.x, z.y, 1.15);
+    reactZooAnimal(z);
+  });
+}
+
+// Farm & Worker Bot Market Stall
+function openFarmModal() {
+  openModal(`🌾 పంట పొలం & ${S.workerName} మార్కెట్ స్టాల్`, `
+    <div class="info-banner">మీ బ్యాలెన్స్: <b>🪙 ${S.coins}</b> — పంటలు కోసి ఇక్కడే స్టాల్‌లో అమ్మండి!</div>
+    ${S.crops.map(cr => `
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div><b>${cr.emoji} ${cr.name}</b><br><span style="font-size:0.72rem;color:var(--muted);">${cr.stage === 0 ? 'విత్తనం వేయలేదు' : cr.stage === 1 ? 'పెరుగుతోంది 🌱' : 'కోతకు రెడీ! ✅'}</span></div>
+        <button class="btn ${cr.stage === 2 ? 'btn-primary' : 'btn-green'} btn-sm" data-crop="${cr.id}">
+          ${cr.stage === 0 ? '🌱 నాటండి' : cr.stage === 1 ? '💧 నీళ్లు' : '🪙 అమ్ము (+40)'}
+        </button>
+      </div>
+    `).join('')}
+    <button class="btn btn-soft btn-sm" style="width:100%;" id="btnFarmVoice">🔊 ${S.workerName} బాట్ మాట వినండి</button>
+  `);
+  document.querySelectorAll('[data-crop]').forEach(b => b.onclick = () => {
+    const id = parseInt(b.dataset.crop, 10);
+    const cr = S.crops.find(c => c.id === id);
+    if (cr.stage === 0) { cr.stage = 1; playSFX('click'); }
+    else if (cr.stage === 1) { cr.stage = 2; playSFX('click'); }
+    else { cr.stage = 0; S.coins += 40; playSFX('coin'); speakTelugu(S.workerName, `${cr.name} అమ్మాము! 40 కాయిన్స్ వచ్చాయి!`, true); }
+    saveState(); updateHudPills(); openFarmModal();
+  });
+  document.getElementById('btnFarmVoice').onclick = () => speakTelugu(S.workerName, DEPT_BOTS[5].line, true);
+}
+
+// Builder Bot Modal for empty plots
+function openBuilderModal(plot) {
+  speakTelugu('సురేష్ (బిల్డర్ బాట్)', 'ఏ విల్లా కట్టమంటారో చెప్పండి, ఇప్పుడే కట్టిస్తాను!', true);
+  openModal(`👷 సురేష్ బిల్డర్ — ${plot.houseName}`, `
+    <div class="info-banner">కొత్తగా జాయిన్ అయ్యే ఫ్రెండ్స్ కోసం ఇక్కడ ఇల్లు కట్టుకోవచ్చు. అడ్మిన్ ప్లాట్లు విస్తరించవచ్చు!</div>
+    <div class="pick-grid cols-2">
+      ${HOUSE_LIST.map(h => `<div class="pick-card"><div style="font-size:2rem;">🏡</div><div class="pick-label">${h.name}</div><div class="pick-sub">${h.desc}</div></div>`).join('')}
+    </div>
+  `);
+}
+
+// Admin Control Over Prabhas & Srikanth
+function openBotsModal() {
+  openModal('🤖 ప్రభాస్ & శ్రీకాంత్ కంట్రోల్ ప్యానెల్', COMPANIONS.map(cp => `
+    <div class="card">
+      <h4><span>${cp.name}</span><span class="pill-tag green">${cp.inRide ? 'కారులో ఉన్నారు' : cp.task}</span></h4>
+      <div class="btn-grid cols-3">
+        <button class="btn btn-soft btn-sm" data-bc="${cp.id}|follow">🚶 వెంట రా</button>
+        <button class="btn btn-soft btn-sm" data-bc="${cp.id}|home">🏠 ఇంటికి</button>
+        <button class="btn btn-soft btn-sm" data-bc="${cp.id}|lobby">🚪 లాబీలో</button>
+        <button class="btn btn-soft btn-sm" data-bc="${cp.id}|beach">🏖️ బీచ్‌కి</button>
+        <button class="btn btn-soft btn-sm" data-bc="${cp.id}|theater">🎬 వారణాసి</button>
+        <button class="btn btn-soft btn-sm" data-bc="${cp.id}|farm">🌾 పొలం</button>
+        <button class="btn btn-blue btn-sm" data-bc="${cp.id}|ride">🚗 నా కారులో</button>
+        <button class="btn btn-green btn-sm" data-bc="${cp.id}|wheel">🎡 వీల్</button>
+        <button class="btn btn-primary btn-sm" data-bc="${cp.id}|say">🔊 మాట్లాడు</button>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="field"><label>వాళ్లతో చెప్పించాల్సిన కస్టమ్ మెసేజ్ (తెలుగు)</label>
+      <input id="botCustomMsg" placeholder="ఉదా: హలో ఫ్రెండ్స్, బీచ్‌కి రండి!" />
+    </div>
+  `);
+  document.querySelectorAll('[data-bc]').forEach(btn => btn.onclick = () => {
+    const [id, act] = btn.dataset.bc.split('|');
+    const cp = COMPANIONS.find(c => c.id === id);
+    playSFX('click');
+    if (act === 'say') {
+      const msg = document.getElementById('botCustomMsg').value.trim() || 'హాయ్! డ్రీమ్ వరల్డ్ సూపర్‌గా ఉంది!';
+      cp.speech = msg; cp.speechUntil = Date.now() + 5000;
+      speakTelugu(cp.name, msg, true);
+      return;
+    }
+    cp.inRide = false;
+    cp.task = act;
+    if (act === 'ride') {
+      const maxS = VEHICLE_LIST.find(v => v.id === S.player.vehicleId)?.seats || 4;
+      const curRiders = 1 + COMPANIONS.filter(c => c.inRide).length;
+      if (curRiders >= maxS) { showSubtitle('', `ఈ వాహనంలో ${maxS} సీట్లు మాత్రమే ఉన్నాయి!`); return; }
+      cp.inRide = true; S.player.driving = true; S.player.vehicleParked = false;
+      updateHudPills();
+      speakTelugu(cp.name, 'సరే! నేను నీ వాహనంలో ఎక్కాను, పద వెళ్దాం!', true);
+    } else if (act === 'home') { cp.tx = id === 'prabhas' ? 610 : 890; cp.ty = id === 'prabhas' ? 955 : 865; }
+    else if (act === 'lobby') { cp.tx = 290; cp.ty = 690; }
+    else if (act === 'beach') { cp.tx = 2050; cp.ty = 1320; }
+    else if (act === 'theater') { cp.tx = 1090; cp.ty = 585; }
+    else if (act === 'farm') { cp.tx = 1120; cp.ty = 1140; }
+    else if (act === 'wheel') { cp.tx = 1600; cp.ty = 590; }
+    else if (act === 'follow') { speakTelugu(cp.name, 'నీ వెంటే వస్తున్నాను!', true); }
+    openBotsModal();
+  });
+}
+
+// Neighbor Network Mobile Chat
+function openPhoneModal() {
+  S.player.chatting = true;
+  openModal('📱 నైబర్ నెట్‌వర్క్ (Mobile Chat)', `
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="phone-top"><span>🟢 ఆన్‌లైన్: మీరు, ప్రభాస్, శ్రీకాంత్</span><span>📶 5G</span></div>
+        <div class="chat-log" id="chatLog">
+          ${S.chatMessages.map(m => `<div class="bubble ${m.me ? 'me' : 'other'}"><div class="who">${escapeHtml(m.from)}</div>${escapeHtml(m.text)}</div>`).join('')}
+        </div>
+        <div class="phone-input">
+          <input id="chatInp" placeholder="తెలుగులో మెసేజ్ రాయండి..." />
+          <button class="btn btn-primary btn-sm" id="chatSend">పంపు</button>
+        </div>
+      </div>
+    </div>
+  `);
+  const log = document.getElementById('chatLog');
+  log.scrollTop = log.scrollHeight;
+  const send = () => {
+    const inp = document.getElementById('chatInp');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    S.chatMessages.push({ from: S.player.name, text: txt, me: true });
+    inp.value = '';
+    playSFX('click');
+    // Smart Telugu reply from Prabhas or Srikanth
+    const replier = Math.random() > 0.5 ? 'ప్రభాస్' : 'శ్రీకాంత్';
+    let reply = 'సూపర్ ఐడియా! ఇప్పుడే వస్తున్నాను!';
+    if (/బీచ్|beach/i.test(txt)) reply = 'నేనూ బీచ్‌కి రెడీ! కారు తీసుకుని రా 🏖️';
+    else if (/సినిమా|వారణాసి/i.test(txt)) reply = 'వారణాసి టికెట్లు తీసుకుని హాల్ దగ్గర కలుద్దాం 🎬';
+    else if (/జూ|zoo/i.test(txt)) reply = 'సింహం, ఏనుగు జోన్లు చూద్దాం పదండి 🦁';
+    setTimeout(() => {
+      S.chatMessages.push({ from: replier, text: reply, me: false });
+      saveState();
+      const l2 = document.getElementById('chatLog');
+      if (l2) { l2.innerHTML = S.chatMessages.map(m => `<div class="bubble ${m.me ? 'me' : 'other'}"><div class="who">${escapeHtml(m.from)}</div>${escapeHtml(m.text)}</div>`).join(''); l2.scrollTop = l2.scrollHeight; }
+      speakTelugu(replier, reply, true);
+    }, 650);
+    saveState();
+    log.innerHTML = S.chatMessages.map(m => `<div class="bubble ${m.me ? 'me' : 'other'}"><div class="who">${escapeHtml(m.from)}</div>${escapeHtml(m.text)}</div>`).join('');
+    log.scrollTop = log.scrollHeight;
+  };
+  document.getElementById('chatSend').onclick = send;
+  document.getElementById('chatInp').onkeydown = e => { if (e.key === 'Enter') send(); };
+}
+
+// Avatar & 48h/72h Cooldown Lock Modal
+function openAvatarModal() {
+  const now = Date.now();
+  const dressLeft = Math.max(0, S.player.dressLockUntil - now);
+  const hairLeft = Math.max(0, S.player.hairLockUntil - now);
+  const fmt = ms => `${Math.floor(ms / 3600000)}గం ${Math.floor((ms % 3600000) / 60000)}ని`;
+  const unlocked = dressLeft === 0 || S.adminUnlocked;
+  openModal('👕 అవతార్ & లాక్ స్టేటస్', `
+    <div class="info-banner">
+      🔒 డ్రెస్ కూల్‌డౌన్: <b>${dressLeft > 0 && !S.adminUnlocked ? fmt(dressLeft) : 'అన్‌లాక్ అయింది! ✅'}</b><br>
+      💇 హెయిర్ కూల్‌డౌన్: <b>${hairLeft > 0 && !S.adminUnlocked ? fmt(hairLeft) : 'అన్‌లాక్ అయింది! ✅'}</b>
+    </div>
+    ${unlocked ? `
+      <div class="pick-grid">
+        ${AVATAR_CATALOG.map(a => `<div class="pick-card ${S.player.avatarIdx === a.idx ? 'selected' : ''}" data-swav="${a.idx}"><canvas width="80" height="86" data-mav="${a.idx}"></canvas><div class="pick-label">${a.name}</div></div>`).join('')}
+      </div>
+    ` : `<div class="warn-banner">ఫ్రెండ్స్ కన్ఫ్యూజ్ అవ్వకుండా 48 గంటల లాక్ ఉంది. <b>👑 అడ్మిన్ ప్యానెల్</b> లో కావాలంటే వెంటనే అన్‌లాక్ చేయవచ్చు.</div>`}
+  `);
+  document.querySelectorAll('[data-mav]').forEach(c => drawMiniAvatarCanvas(c, parseInt(c.dataset.mav, 10), 'none', false));
+  document.querySelectorAll('[data-swav]').forEach(el => el.onclick = () => {
+    S.player.avatarIdx = parseInt(el.dataset.swav, 10);
+    S.player.dressLockUntil = Date.now() + DRESS_LOCK_MS;
+    saveState(); playSFX('coin'); closeModal();
+  });
+}
+
+// Admin Panel + LIVE PNG Asset Diagnostics & Manual Upload Override!
+function openAdminModal() {
+  const okCount = Object.values(assetStatus).filter(v => v === 'ok').length;
+  openModal('👑 అడ్మిన్ కంట్రోల్ & PNG స్టేటస్', `
+    <div class="card">
+      <h4>⚙️ వరల్డ్ కంట్రోల్స్</h4>
+      <div class="btn-grid">
+        <button class="btn btn-green btn-sm" id="admAddPlot">➕ కొత్త ఖాళీ ప్లాట్ జోడించు</button>
+        <button class="btn btn-blue btn-sm" id="admUnlock">🔓 అవతార్ లాక్ అన్‌లాక్</button>
+        <button class="btn btn-soft btn-sm" id="admVoiceTest">🎙️ తెలుగు వాయిస్ టెస్ట్</button>
+        <button class="btn btn-soft btn-sm" id="admRenameWorker">✏️ ఫార్మ్ బాట్ పేరు</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <button class="btn btn-soft btn-sm" style="flex:1;" id="admGiveCoins">🪙 +200 కాయిన్స్</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" id="admReset">♻️ రీసెట్ సేవ్</button>
+      </div>
+    </div>
+    <div class="card">
+      <h4><span>🖼️ PNG చిత్రాల స్టేటస్</span><span class="pill-tag ${okCount === ASSET_FILES.length ? 'green' : 'amber'}">${okCount} / ${ASSET_FILES.length} లోడ్ అయ్యాయి</span></h4>
+      <p style="font-size:0.72rem;color:var(--muted);margin:0 0 8px;">GitHub లో <b>index.html</b> ఉన్న ఫోల్డర్‌లోనే ఈ ఫైల్ పేర్లతో PNG లు ఉండాలి. ఏదైనా ❌ కనిపిస్తే దాని పక్కన <b>లోడ్</b> నొక్కి ఫోన్ నుండి మార్చవచ్చు:</p>
+      <div class="asset-list">
+        ${ASSET_FILES.map(def => {
+          const ok = assetStatus[def.key] === 'ok';
+          return `<div class="asset-row ${ok ? 'ok' : 'miss'}">
+            <span>${ok ? '✅' : '❌'} <b>${def.file}</b></span>
+            <label>లోడ్<input type="file" accept="image/*" data-upkey="${def.key}" /></label>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `);
+  document.getElementById('admAddPlot').onclick = () => { S.extraPlots++; saveState(); playSFX('coin'); showSubtitle('', `కొత్త ఖాళీ ప్లాట్ #${2 + S.extraPlots} జోడించబడింది!`); };
+  document.getElementById('admUnlock').onclick = () => { S.adminUnlocked = true; S.player.dressLockUntil = 0; S.player.hairLockUntil = 0; saveState(); playSFX('coin'); showSubtitle('', 'అవతార్ & డ్రెస్ లాక్ అన్‌లాక్ అయింది!'); };
+  document.getElementById('admVoiceTest').onclick = () => speakTelugu('మాయా', 'తెలుగు వాయిస్ ఓవర్ స్పష్టంగా వినిపిస్తోందా? డ్రీమ్ వరల్డ్ సిద్ధంగా ఉంది!', true);
+  document.getElementById('admRenameWorker').onclick = () => {
+    const nm = prompt('ఫార్మ్ వర్కర్ బాట్ కొత్త పేరు:', S.workerName);
+    if (nm && nm.trim()) { S.workerName = nm.trim(); saveState(); showSubtitle('', `ఫార్మ్ బాట్ పేరు '${S.workerName}' గా మార్చబడింది!`); }
+  };
+  document.getElementById('admGiveCoins').onclick = () => { S.coins += 200; saveState(); updateHudPills(); playSFX('coin'); };
+  document.getElementById('admReset').onclick = () => {
+    if (confirm('మొత్తం డేటా రీసెట్ చేసి మళ్లీ మొదటి నుండి స్టార్ట్ చేయాలా?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+  };
+  document.querySelectorAll('[data-upkey]').forEach(inp => inp.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const def = ASSET_FILES.find(a => a.key === inp.dataset.upkey);
+    const fr = new FileReader();
+    fr.onload = ev => {
+      const img = new Image();
+      img.onload = () => { registerLoadedAsset(def, img); playSFX('coin'); openAdminModal(); };
+      img.src = ev.target.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+// =========================================================================
+// 9. HUD BUTTONS, TOUCH PAN/PINCH/TAP & JOYSTICK
+// =========================================================================
+function updateHudPills() {
+  document.getElementById('hudCoins').textContent = `🪙 ${S.coins}`;
+  document.getElementById('hudTime').textContent = S.dayMode === 'day' ? '☀️ పగలు' : S.dayMode === 'evening' ? '🌅 సాయంత్రం' : '🌙 రాత్రి';
+  document.getElementById('hudAudioBtn').textContent = soundMuted ? '🔇 మ్యూట్‌లో' : '🔊 సౌండ్';
+  document.getElementById('hudPetToggle').textContent = S.player.petFollow ? '🐾 పెట్: నా వెంట' : '🐾 పెట్: ఇంట్లో';
+  document.getElementById('hudDriveToggle').textContent = S.player.driving ? '🚶 దిగండి' : '🚗 డ్రైవ్';
+  document.getElementById('btnHorn').classList.toggle('hidden', !S.player.driving);
+}
+
+document.getElementById('hudTime').onclick = () => {
+  S.dayMode = S.dayMode === 'day' ? 'evening' : S.dayMode === 'evening' ? 'night' : 'day';
+  saveState(); updateHudPills(); playSFX('click');
+};
+document.getElementById('hudAudioBtn').onclick = () => {
+  soundMuted = !soundMuted;
+  if (!soundMuted) unlockAudio();
+  else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  updateHudPills();
+};
+document.getElementById('hudPetToggle').onclick = () => {
+  S.player.petFollow = !S.player.petFollow;
+  saveState(); updateHudPills();
+  const p = PET_LIST[S.player.petIdx];
+  playSFX(p.sound);
+  showSubtitle(S.player.petName, S.player.petFollow ? `${S.player.petName} మీ వెంటే వస్తోంది!` : `${S.player.petName} మీ ఇంటి బ్యాక్‌యార్డ్‌కు తిరిగి వెళ్లింది.`);
+};
+document.getElementById('hudDriveToggle').onclick = () => {
+  S.player.driving = !S.player.driving;
+  S.player.vehicleParked = !S.player.driving;
+  if (!S.player.driving) COMPANIONS.forEach(c => c.inRide = false);
+  saveState(); updateHudPills();
+  playSFX(S.player.driving ? 'horn' : 'click');
+};
+document.getElementById('hudBotsBtn').onclick = openBotsModal;
+document.getElementById('hudPhoneBtn').onclick = openPhoneModal;
+document.getElementById('hudAvatarBtn').onclick = openAvatarModal;
+document.getElementById('hudAdminBtn').onclick = openAdminModal;
+document.getElementById('hudLogoutBtn').onclick = () => {
+  S.loggedIn = false; saveState();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('sideControls').classList.add('hidden');
+  document.getElementById('joystick').classList.add('hidden');
+  document.getElementById('wizardOverlay').classList.remove('hidden');
+  wizStep = 1; renderWizardStep();
+};
+document.getElementById('btnZoomIn').onclick = () => { cam.tzoom = Math.min(1.85, cam.tzoom + 0.2); };
+document.getElementById('btnZoomOut').onclick = () => { cam.tzoom = Math.max(0.55, cam.tzoom - 0.2); };
+document.getElementById('btnCenter').onclick = () => centerCameraOn(S.player.x, S.player.y, isPortrait() ? 0.92 : 1.05);
+document.getElementById('btnHorn').onclick = () => playSFX('horn');
+document.getElementById('btnJoyToggle').onclick = () => {
+  joyVisible = !joyVisible;
+  document.getElementById('joystick').classList.toggle('hidden', !joyVisible);
+};
+
+// Warp Strip
+document.querySelectorAll('[data-warp]').forEach(chip => chip.onclick = () => {
+  unlockAudio(); playSFX('click');
+  const k = chip.dataset.warp;
+  const target = k === 'myhouse' ? { x: getPlots()[0].gateX, y: getPlots()[0].gateY + 35 }
+    : k === 'theater' ? { x: 1090, y: 590 }
+    : k === 'wheel' ? { x: 1590, y: 595 }
+    : k === 'zoo' ? { x: 1850, y: 740 }
+    : k === 'farm' ? { x: 1080, y: 1120 }
+    : k === 'forest' ? { x: 1620, y: 1090 }
+    : k === 'beach' ? { x: 2050, y: 1320 }
+    : { x: ZONES.lobby.x, y: ZONES.lobby.y };
+  S.player.x = target.x; S.player.y = target.y;
+  playerTarget = null;
+  centerCameraOn(target.x, target.y);
+});
+
+// Canvas Pointer Events: Tap-to-walk & Drag-to-pan + Wheel Zoom
+let drag = { active: false, moved: false, sx: 0, sy: 0, cx: 0, cy: 0 };
+canvas.addEventListener('pointerdown', e => {
+  if (!S.loggedIn) return;
+  unlockAudio();
+  drag = { active: true, moved: false, sx: e.clientX, sy: e.clientY, cx: cam.tx, cy: cam.ty };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag.active) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (Math.hypot(dx, dy) > 8) drag.moved = true;
+  if (drag.moved) {
+    cam.tx = Math.max(0, Math.min(WORLD_W, drag.cx - dx / cam.zoom));
+    cam.ty = Math.max(300, Math.min(WORLD_H, drag.cy - dy / cam.zoom));
+  }
+});
+window.addEventListener('pointerup', e => {
+  if (!drag.active) return;
+  const wasTap = !drag.moved;
+  drag.active = false;
+  if (wasTap && S.loggedIn) {
+    const wp = screenToWorld(e.clientX, e.clientY);
+    if (wp.y > 380) {
+      // Check tap on Zoo animal enclosure
+      const zz = ZOO_ZONES.find(z => Math.hypot(z.x - wp.x, z.y - wp.y) < 58);
+      if (zz) { reactZooAnimal(zz); return; }
+      playerTarget = { x: Math.max(70, Math.min(WORLD_W - 70, wp.x)), y: Math.max(410, Math.min(WORLD_H - 40, wp.y)) };
+    }
+  }
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.tzoom = Math.max(0.55, Math.min(1.85, cam.tzoom - e.deltaY * 0.001));
+}, { passive: false });
+
+// Virtual Touch Joystick
+const joyEl = document.getElementById('joystick');
+const joyKnob = document.getElementById('joyKnob');
+let joyTouch = null;
+joyEl.addEventListener('pointerdown', e => { e.stopPropagation(); joyTouch = e.pointerId; updateJoy(e); });
+joyEl.addEventListener('pointermove', e => { if (joyTouch === e.pointerId) { e.stopPropagation(); updateJoy(e); } });
+const endJoy = () => { joyTouch = null; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0,0)'; };
+joyEl.addEventListener('pointerup', endJoy);
+joyEl.addEventListener('pointercancel', endJoy);
+function updateJoy(e) {
+  const r = joyEl.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const maxR = r.width * 0.34;
+  let dx = e.clientX - cx, dy = e.clientY - cy;
+  const len = Math.hypot(dx, dy);
+  if (len > maxR) { dx = (dx / len) * maxR; dy = (dy / len) * maxR; }
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec = { x: dx / maxR, y: dy / maxR };
+}
+
+window.addEventListener('keydown', e => { keys[e.key] = true; keys[e.key.toLowerCase()] = true; });
+window.addEventListener('keyup', e => { keys[e.key] = false; keys[e.key.toLowerCase()] = false; });
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+// =========================================================================
+// 10. BOOT
+// =========================================================================
+loadAllAssets((done, total) => {
+  const ok = Object.values(assetStatus).filter(v => v === 'ok').length;
+  const el = document.getElementById('wizAssetStatus');
+  if (el) el.textContent = done < total
+    ? `⏳ PNG చిత్రాలు లోడ్: ${done}/${total}...`
+    : (ok === total ? `✅ మొత్తం ${ok}/${total} PNG లు రెడీ!` : `🖼️ లోడ్ అయ్యాయి: ${ok}/${total} PNG లు`);
+  if (!document.getElementById('wizardOverlay').classList.contains('hidden') && (done === total || done % 4 === 0)) {
+    renderWizardStep();
+  }
+});
+
+if (S.loggedIn) {
+  document.getElementById('wizardOverlay').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('sideControls').classList.remove('hidden');
+  updateHudPills();
+  centerCameraOn(S.player.x, S.player.y, isPortrait() ? 0.92 : 1.05);
+} else {
+  renderWizardStep();
+}
+requestAnimationFrame(tick);
+
+})();
+</script>
+</body>
+</html>
